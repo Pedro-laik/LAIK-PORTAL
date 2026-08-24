@@ -27,12 +27,19 @@ export async function fetchProperties(
 
   if (filters.purpose) params.set('purpose', filters.purpose)
   if (filters.category) params.set('category', filters.category)
-  if (filters.stage) params.set('stage', filters.stage)
+  if (filters.stage) {
+    // Lista vira "a,b,c" — mesma convenção do `type`.
+    const stages = Array.isArray(filters.stage)
+      ? filters.stage
+      : [filters.stage]
+    if (stages.length) params.set('stage', stages.join(','))
+  }
   if (filters.region) params.set('region', filters.region)
   if (filters.type?.length) params.set('type', filters.type.join(','))
   if (filters.city) params.set('city', filters.city)
   if (filters.neighborhood) params.set('neighborhood', filters.neighborhood)
-  if (filters.deliveryYear) params.set('deliveryYear', String(filters.deliveryYear))
+  if (filters.deliveryYear)
+    params.set('deliveryYear', String(filters.deliveryYear))
   if (filters.minPrice) params.set('minPrice', String(filters.minPrice))
   if (filters.maxPrice) params.set('maxPrice', String(filters.maxPrice))
   if (filters.minArea) params.set('minArea', String(filters.minArea))

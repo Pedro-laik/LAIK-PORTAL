@@ -18,8 +18,18 @@ import type { PropertyCategory, PropertyStage } from '@/domain/models'
 
 // Abreviações de mês pt-BR → índice 1..12.
 const MONTHS_PT: Record<string, number> = {
-  jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, jun: 6,
-  jul: 7, ago: 8, set: 9, out: 10, nov: 11, dez: 12,
+  jan: 1,
+  fev: 2,
+  mar: 3,
+  abr: 4,
+  mai: 5,
+  jun: 6,
+  jul: 7,
+  ago: 8,
+  set: 9,
+  out: 10,
+  nov: 11,
+  dez: 12,
 }
 
 /** Normaliza ano de 2 dígitos ("28") p/ 4 dígitos (2028). */
@@ -34,7 +44,9 @@ function normalizeYear(raw: string): number {
  *  - "03/28", "12/2027"   (mês numérico + ano)
  * Retorna null quando não há data reconhecível (ex.: "Pronto", "Breve", vazio).
  */
-export function parseEntregaDate(entrega?: string): { year: number; month: number } | null {
+export function parseEntregaDate(
+  entrega?: string,
+): { year: number; month: number } | null {
   const e = (entrega || '').toLowerCase().trim()
   if (!e) return null
 
@@ -51,7 +63,8 @@ export function parseEntregaDate(entrega?: string): { year: number; month: numbe
   const numeric = e.match(/(\d{1,2})\/(\d{2,4})/)
   if (numeric) {
     const month = Number(numeric[1])
-    if (month >= 1 && month <= 12) return { year: normalizeYear(numeric[2]), month }
+    if (month >= 1 && month <= 12)
+      return { year: normalizeYear(numeric[2]), month }
   }
 
   return null
@@ -63,10 +76,16 @@ function deliveryHasPassed(entrega: string, now: Date): boolean {
   if (!parsed) return false
   const curYear = now.getFullYear()
   const curMonth = now.getMonth() + 1
-  return parsed.year < curYear || (parsed.year === curYear && parsed.month <= curMonth)
+  return (
+    parsed.year < curYear ||
+    (parsed.year === curYear && parsed.month <= curMonth)
+  )
 }
 
-export function isLancamento(p: { entrega?: string }, now: Date = new Date()): boolean {
+export function isLancamento(
+  p: { entrega?: string },
+  now: Date = new Date(),
+): boolean {
   const e = (p.entrega || '').toLowerCase().trim()
   if (!e) return true
   if (/pronto/.test(e)) return false
@@ -78,7 +97,10 @@ export function isLancamento(p: { entrega?: string }, now: Date = new Date()): b
   return true
 }
 
-export function categoryOf(p: { entrega?: string }, now: Date = new Date()): PropertyCategory {
+export function categoryOf(
+  p: { entrega?: string },
+  now: Date = new Date(),
+): PropertyCategory {
   return isLancamento(p, now) ? 'lancamentos' : 'prontos'
 }
 
@@ -87,7 +109,10 @@ export function categoryOf(p: { entrega?: string }, now: Date = new Date()): Pro
 // lançamento" explícito — considerar Lançamento.
 const OBRAS_THRESHOLD_MONTHS = 18
 
-function monthsUntil(target: { year: number; month: number }, now: Date): number {
+function monthsUntil(
+  target: { year: number; month: number },
+  now: Date,
+): number {
   const curYear = now.getFullYear()
   const curMonth = now.getMonth() + 1
   return (target.year - curYear) * 12 + (target.month - curMonth)
@@ -108,7 +133,8 @@ export function stageOf(
   if (!isLancamento(p, now)) return 'pronto'
   if (/breve/.test(e)) return 'breve'
   const parsed = parseEntregaDate(e)
-  if (parsed && monthsUntil(parsed, now) <= OBRAS_THRESHOLD_MONTHS) return 'obras'
+  if (parsed && monthsUntil(parsed, now) <= OBRAS_THRESHOLD_MONTHS)
+    return 'obras'
   return 'lancamento'
 }
 
@@ -123,18 +149,25 @@ const STAGE_LABELS: Record<PropertyStage, string> = {
  * Rótulo de estágio pro badge do card — substitui a data crua da planilha
  * (ex.: "Jun/27") que antes ia direto pro badge sem dizer o que ela significa.
  */
-export function stageLabel(p: { entrega?: string }, now: Date = new Date()): string {
+export function stageLabel(
+  p: { entrega?: string },
+  now: Date = new Date(),
+): string {
   return STAGE_LABELS[stageOf(p, now)]
 }
 
-/** Filtra pela aba de estágio (Breve/Lançamento/Em obras/Pronto). */
+/**
+ * Filtra pela aba de estágio. Aceita um estágio ou uma LISTA — uma aba pode
+ * juntar vários (no portal Laik, "Lançamentos" = breve + lançamento + obras).
+ */
 export function matchesStage(
   p: { entrega?: string },
-  stage?: PropertyStage,
+  stage?: PropertyStage | PropertyStage[],
   now: Date = new Date(),
 ): boolean {
   if (!stage) return true
-  return stageOf(p, now) === stage
+  const atual = stageOf(p, now)
+  return Array.isArray(stage) ? stage.includes(atual) : atual === stage
 }
 
 /**
@@ -149,7 +182,10 @@ const STAGE_ORDER: Record<PropertyStage, number> = {
   pronto: 3,
 }
 
-export function stageRank(p: { entrega?: string }, now: Date = new Date()): number {
+export function stageRank(
+  p: { entrega?: string },
+  now: Date = new Date(),
+): number {
   return STAGE_ORDER[stageOf(p, now)]
 }
 

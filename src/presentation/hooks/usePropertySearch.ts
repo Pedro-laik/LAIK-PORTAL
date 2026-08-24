@@ -12,6 +12,15 @@ import { fetchProperties } from '@/infra/services/api'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+/** "breve,obras" -> ['breve','obras']; vazio -> undefined. */
+function parseStages(raw: string | null): PropertyStage[] | undefined {
+  const lista = (raw || '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean) as PropertyStage[]
+  return lista.length ? lista : undefined
+}
+
 export const usePropertySearch = () => {
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -31,7 +40,9 @@ export const usePropertySearch = () => {
   const filters: IPropertyFilter = {
     purpose: (searchParams.get('purpose') as PropertyPurpose) || undefined,
     category: (searchParams.get('category') as PropertyCategory) || undefined,
-    stage: (searchParams.get('stage') as PropertyStage) || undefined,
+    // `stage` pode vir com vários estágios separados por vírgula (uma aba que
+    // junta breve+lançamento+obras). Um só continua funcionando.
+    stage: parseStages(searchParams.get('stage')),
     region: (searchParams.get('region') as 'sao-paulo' | 'abc') || undefined,
     type: typeParam
       ? (typeParam.split(',').filter(Boolean) as PropertyType[])

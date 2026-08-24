@@ -120,9 +120,14 @@ export interface IPropertyFilter {
   purpose?: PropertyPurpose
   /** Abyara: prontos (usados) vs lançamentos (nunca habitados). */
   category?: PropertyCategory
-  /** Estágio da obra (Abyara) — corte mais fino que `category`, que só separa
-   *  lançamento de pronto. Derivado do campo `entrega` (ver stageLabel). */
-  stage?: PropertyStage
+  /** Estágio da obra — corte mais fino que `category`, que só separa lançamento
+   *  de pronto. Derivado do campo `entrega` (ver stageLabel).
+   *
+   *  Aceita LISTA porque uma aba pode juntar estágios: o portal Laik mostra só
+   *  "Lançamentos" e "Prontos", e o primeiro engloba breve + lançamento + obras
+   *  (pedido do Ygor: menos abas, mais fácil de entender). Na URL vai separado
+   *  por vírgula, como o `type`. */
+  stage?: PropertyStage | PropertyStage[]
   /** Região metropolitana (SP ou ABC) - usado primariamente no tenant prontos */
   region?: 'sao-paulo' | 'abc'
   type?: PropertyType[]

@@ -4,10 +4,10 @@ import { getTenantConfig } from '@/infra/config/tenant'
 /**
  * Abas da home (seção "Nossa seleção" / destaques). O corte muda por tenant:
  *
- * - Abyara/Lançamentos usa estágio da obra:
+ * - Abyara usa estágio da obra, nas 4 fatias:
  *   Breve Lançamento / Lançamentos / Em obras / Prontos.
- * - Prontos usa finalidade:
- *   Venda / Locação.
+ * - Laik junta as três primeiras em "Lançamentos" e fica com 2 abas.
+ * - Prontos usa finalidade: Venda / Locação.
  */
 export interface HomeTab {
   label: string
@@ -35,6 +35,19 @@ const LANCAMENTOS_TABS: HomeTab[] = [
   { label: 'Prontos', filter: { stage: 'pronto' }, query: 'stage=pronto' },
 ]
 
+// Portal Laik: só Lançamentos e Prontos. "Em obras" e "Breve Lançamento" entram
+// em Lançamentos — pedido do Ygor em 24/08/2026: "fica mais fácil deles
+// entenderem". A ordenação interna não muda (stageRank continua pondo breve
+// antes de lançamento antes de obras), só o rótulo é um só.
+const LAIK_TABS: HomeTab[] = [
+  {
+    label: 'Lançamentos',
+    filter: { stage: ['breve', 'lancamento', 'obras'] },
+    query: 'stage=breve,lancamento,obras',
+  },
+  { label: 'Prontos', filter: { stage: 'pronto' }, query: 'stage=pronto' },
+]
+
 const PRONTOS_TABS: HomeTab[] = [
   { label: 'Venda', filter: { purpose: 'comprar' }, query: 'purpose=comprar' },
   { label: 'Locação', filter: { purpose: 'alugar' }, query: 'purpose=alugar' },
@@ -42,5 +55,8 @@ const PRONTOS_TABS: HomeTab[] = [
 
 /** Abas do tenant ativo. */
 export function homeTabs(): HomeTab[] {
-  return getTenantConfig().tenant === 'prontos' ? PRONTOS_TABS : LANCAMENTOS_TABS
+  const { tenant } = getTenantConfig()
+  if (tenant === 'prontos') return PRONTOS_TABS
+  if (tenant === 'laik') return LAIK_TABS
+  return LANCAMENTOS_TABS
 }
