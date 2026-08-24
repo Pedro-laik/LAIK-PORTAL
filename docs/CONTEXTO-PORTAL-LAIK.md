@@ -114,7 +114,22 @@ Adicionado: `cloudbuild.laik.yaml`, `.gitattributes` (LF).
 `https://lya-portal-laik-6gzmgjrcta-rj.a.run.app` (build `ca05cab3`, `STATUS: SUCCESS`).
 A assinatura no log é `source/*.tgz`, o que confirma o caminho `builds submit`.
 
-**Envs de runtime AINDA NÃO aplicadas — o catálogo no ar é MOCK**
+**Envs aplicadas em 24/08 — catálogo e fotos REAIS no ar**
+13 variáveis copiadas do `lya-portal-prontos` (revisão `00004-hql`). Medido depois:
+`/busca` com 20 imagens vindas do R2 (`abyara/imoveis/<empreendimento>/...`), zero
+do Unsplash, zero erro. Antes disso o site servia `MockPropertyGateway` — 25 fotos
+de banco de imagem, que é o que parecia "imagem errada".
+
+**O chat NÃO gera lead no Sigavi (proposital)**
+`crmHandoff: false` no tenant laik. O SDR responde com catálogo real, mas o
+`/api/chat` não repassa contato. Provado nos dois sentidos: com `laik` o
+`authenticated/name/phone` do client não sobe; com `abyara` sobe igual a antes.
+
+**Referência do que NÃO foi copiado pro serviço**
+`PAINEL_SENHA` (escrita cross-tenant em `empreendimentos_site`), `SDR_PRONTOS_*`,
+`KENLO_*` e `CRON_SECRET` — nenhum é usado pelo tenant laik.
+
+**(histórico) Envs não aplicadas — o catálogo no ar era MOCK**
 O serviço subiu com zero variáveis, então `makePropertyGateway()` cai no
 `MockPropertyGateway`: os ~25 imóveis que aparecem são falsos. Copiar do
 `lya-portal-prontos` (merge, nunca `--set-env-vars`) estes nomes: `SDR_SEARCH_URL`,

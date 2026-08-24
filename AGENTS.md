@@ -96,15 +96,21 @@ gcloud.cmd builds submit --config cloudbuild.laik.yaml --region southamerica-eas
    Abyara nomeia a Quantum Partners como controladora e `dpo@abyara.com.br`.
    Publicar isso sob outra marca é declarar controlador errado num documento de
    LGPD. Ver a pendência jurídica no doc de contexto.
-9. **Chaves de conteúdo são por tenant.** `home_featured_laik`, `home_banner_laik` —
+9. **`crmHandoff: false` no laik — demo NÃO vira lead no Sigavi.** O chat conversa
+   normal, mas o BFF `/api/chat` não repassa `authenticated`/nome/telefone pro SDR,
+   que é o gatilho do handoff, e engole o `needsLogin` (senão o painel pediria login
+   em loop pra destravar algo que nunca destrava). A trava é no SERVIDOR de
+   propósito: o client manda o que quiser. Os outros caminhos de lead já são
+   inofensivos — `makeLeadsGateway()` devolve `StubLeadsGateway`, que só loga.
+10. **Chaves de conteúdo são por tenant.** `home_featured_laik`, `home_banner_laik` —
    o laik tem as próprias e **não** encosta nas da Abyara. Consequência: o carrossel
    e o banner da home nascem **vazios** até alguém curar no `/painel`.
-10. **`main` deste repo é do GitHub** (`Pedro-laik/LAIK-PORTAL`), diferente do repo
+11. **`main` deste repo é do GitHub** (`Pedro-laik/LAIK-PORTAL`), diferente do repo
     de origem (GitLab). Não confunda os remotes.
-11. **PowerShell é o shell primário.** Sem quebra de linha com barra invertida, sem
+12. **PowerShell é o shell primário.** Sem quebra de linha com barra invertida, sem
     here-string bash. Comando de uma linha só. Pipe, acento circunflexo e `&` dentro
     de `--update-env-vars` quebram — use `--env-vars-file` com YAML.
-12. **Fim de linha é LF**, fixado no `.gitattributes`. A cópia inicial veio em CRLF
+13. **Fim de linha é LF**, fixado no `.gitattributes`. A cópia inicial veio em CRLF
     e o Biome acusou ~170 erros de formato em arquivo que ninguém tinha tocado.
 
 ## Mapa do projeto

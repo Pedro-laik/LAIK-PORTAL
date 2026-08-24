@@ -86,6 +86,16 @@ export interface TenantConfig {
   siteUrl: string
   /** Origem do lead reportada ao CRM */
   leadSource: string
+  /**
+   * O site pode entregar o contato do usuário ao CRM (Sigavi), via handoff do SDR?
+   *
+   * `false` = ambiente de demonstração: o chat CONVERSA normalmente, mas o BFF
+   * nunca repassa `authenticated`/nome/telefone pro SDR, que é o gatilho do
+   * handoff. Sem isso, uma conversa de demo criaria lead de verdade no CRM de
+   * um cliente. Trava fica no SERVIDOR (`/api/chat`) de propósito: o client não
+   * tem como burlar.
+   */
+  crmHandoff: boolean
   /** Assistente de chat padrão do tenant: 'may' no Prontos (imóveis prontos),
    *  'gaby' no resto (lançamentos). A troca dinâmica gaby↔may continua por cima. */
   defaultAssistant: AssistantKey
@@ -106,6 +116,8 @@ const tenantConfigs: Record<Tenant, TenantConfig> = {
     agencyId: process.env.ABYARA_AGENCY_ID || '',
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.abyara.com.br',
     leadSource: 'portal-abyara',
+    // Site de produção da Abyara: handoff ligado.
+    crmHandoff: true,
     defaultAssistant: 'gaby',
     branding: {
       name: 'Abyara',
@@ -167,6 +179,8 @@ const tenantConfigs: Record<Tenant, TenantConfig> = {
     agencyId: process.env.ABYARA_AGENCY_ID || '',
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.laik.com.br',
     leadSource: 'portal-laik',
+    // DEMO: o chat responde, mas NUNCA vira lead no Sigavi. Ver crmHandoff.
+    crmHandoff: false,
     defaultAssistant: 'laik',
     branding: {
       name: 'Laik',
@@ -211,6 +225,8 @@ const tenantConfigs: Record<Tenant, TenantConfig> = {
     siteUrl:
       process.env.NEXT_PUBLIC_SITE_URL || 'https://prontos.abyara.com.br',
     leadSource: 'portal-prontos',
+    // Site de produção do Abyara Prontos: handoff ligado.
+    crmHandoff: true,
     defaultAssistant: 'may',
     branding: {
       name: 'Abyara Prontos',
@@ -257,6 +273,8 @@ const tenantConfigs: Record<Tenant, TenantConfig> = {
     agencyId: process.env.KENLO_AGENCY_ID || '',
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.kenlo.com.br',
     leadSource: process.env.NEXT_PUBLIC_LEAD_SOURCE || 'portal-kenlo',
+    // Tenant legado, sem site no ar.
+    crmHandoff: false,
     defaultAssistant: 'gaby',
     branding: {
       name: 'Kenlo',

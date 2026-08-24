@@ -1,4 +1,5 @@
 import type { ILyaChatRequest, ILyaChatResponse } from '@/domain/models/chat'
+import { getTenantConfig } from '@/infra/config/tenant'
 import {
   assistantIdentity,
   defaultAssistant,
@@ -61,6 +62,12 @@ export async function POST(request: NextRequest) {
     // 5 msgs), mandamos o telefone/nome reais e `authenticated:true` — é o que o
     // SDR usa pra liberar o handoff pro Sigavi (marcado origem site). Enquanto não
     // logado, vai sem isso e o SDR só conversa (sem handoff).
+    //
+    // Tenant de demonstração (`crmHandoff: false`, ver tenant.ts): o chat conversa
+    // igual, mas NADA de contato sobe. Sem `authenticated` o SDR não abre handoff,
+    // então uma conversa de demo não vira lead no CRM de um cliente real. A trava
+    // é aqui, no servidor, porque o client manda o que quiser.
+    const { crmHandoff } = getTenantConfig()
     const upstream = await fetch(`${baseUrl}/site/chat`, {
       method: 'POST',
       headers: {
@@ -71,9 +78,9 @@ export async function POST(request: NextRequest) {
         message,
         sessionId,
         history,
-        authenticated: body.authenticated === true,
-        name: body.name || undefined,
-        phone: body.phone || undefined,
+        authenticated: crmHandoff && body.authenticated === true,
+        name: crmHandoff ? body.name || undefined : undefined,
+        phone: crmHandoff ? body.phone || undefined : undefined,
       }),
     })
 
@@ -95,7 +102,10 @@ export async function POST(request: NextRequest) {
       sessionId,
       // O SDR quis transferir pro corretor mas falta telefone verificado — o
       // painel do chat abre o login AGORA (momento da conversão).
-      needsLogin: data.needsLogin === true,
+      //
+      // Sem handoff (demo), o pedido de login é ENGOLIDO: logar não destravaria
+      // nada (o contato nunca sobe), e o painel ficaria pedindo login em loop.
+      needsLogin: crmHandoff && data.needsLogin === true,
     }
     return NextResponse.json(res)
   } catch {
