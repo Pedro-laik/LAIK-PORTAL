@@ -1,3 +1,4 @@
+import { getTenantConfig } from '@/infra/config/tenant'
 import { makePropertyGateway } from '@/main/factories/infra/gateways'
 import { type NextRequest, NextResponse } from 'next/server'
 
@@ -40,7 +41,7 @@ const NAO_REDIRECIONAR = new Set(['arvo-teixeira-da-silva', 'arvo-teixeira'])
 function naoEncontrado(): NextResponse {
   return new NextResponse(
     `<!doctype html><html lang="pt-br"><head><meta charset="utf-8">` +
-      `<title>Empreendimento não encontrado | Abyara</title>` +
+      `<title>Empreendimento não encontrado | ${getTenantConfig().branding.name}</title>` +
       `<meta name="robots" content="noindex"></head>` +
       `<body style="font-family:system-ui;max-width:34rem;margin:12vh auto;padding:0 1.5rem;line-height:1.6">` +
       `<h1 style="font-size:1.35rem">Esse empreendimento não está mais no ar</h1>` +
@@ -67,7 +68,9 @@ export async function GET(
   const { slug } = await params
   let alvo = ''
   try {
-    alvo = decodeURIComponent(slug.at(-1) ?? '').toLowerCase().trim()
+    alvo = decodeURIComponent(slug.at(-1) ?? '')
+      .toLowerCase()
+      .trim()
   } catch {
     alvo = (slug.at(-1) ?? '').toLowerCase().trim()
   }

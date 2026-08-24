@@ -1,3 +1,4 @@
+import { getTenantConfig } from '@/infra/config/tenant'
 import { makeLeadsGateway } from '@/main/factories/infra/gateways'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -56,7 +57,9 @@ export async function POST(request: NextRequest) {
       `Nome: ${body.name}`,
       `Telefone: ${body.phone}`,
       body.message ? `Observação: ${body.message}` : '',
-      '[Origem: Portal Abyara - Agendamento de Visita]',
+      // Marca do tenant: estava "Portal Abyara" fixo, e a visita agendada em
+      // qualquer tenant chegava no CRM como da Abyara.
+      `[Origem: Portal ${getTenantConfig().branding.name} - Agendamento de Visita]`,
     ]
       .filter(Boolean)
       .join('\n')

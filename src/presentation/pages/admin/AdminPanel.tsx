@@ -1,19 +1,21 @@
 'use client'
-
-import Image from 'next/image'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { getTenantConfig } from '@/infra/config/tenant'
 import { slugifyName } from '@/infra/converters/AbyaraPropertyConverter'
+import { Logo } from '@/presentation/components/Logo/Logo'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { EditEmpDrawer } from './components/EditEmpDrawer'
 import {
   type FeaturedItem,
   type PainelBairro,
+  type PainelBanner,
+  type PainelDepoimento,
   type PainelEmp,
   type PainelSiteEmp,
   painelBairros,
   painelBanner,
   painelCreateEmp,
-  painelDepoimentos,
   painelDeleteSiteEmp,
+  painelDepoimentos,
   painelDestaques,
   painelFotos,
   painelList,
@@ -25,8 +27,6 @@ import {
   painelUpdateSiteEmp,
   painelUpload,
   painelUploadVideo,
-  type PainelBanner,
-  type PainelDepoimento,
 } from './painelApi'
 
 // Região → cidade + zona (afeta badge e roteamento do lead pro Sigavi).
@@ -295,7 +295,9 @@ export const AdminPanel = () => {
   /** Escolhe a foto do slide. `image` vazio remove a escolha (volta pra capa). */
   const setDestaqueImage = (slug: string, image: string) => {
     setDestaques((prev) =>
-      prev.map((d) => (d.slug === slug ? { ...d, image: image || undefined } : d)),
+      prev.map((d) =>
+        d.slug === slug ? { ...d, image: image || undefined } : d,
+      ),
     )
   }
   const salvarDestaques = async () => {
@@ -323,7 +325,10 @@ export const AdminPanel = () => {
     }
   }
 
-  const subirArteBanner = async (file: File, campo: 'imagem' | 'imagemMobile') => {
+  const subirArteBanner = async (
+    file: File,
+    campo: 'imagem' | 'imagemMobile',
+  ) => {
     setUploadingBanner(true)
     try {
       const [url] = await painelUpload(senha, [file], 'banner')
@@ -347,7 +352,9 @@ export const AdminPanel = () => {
     try {
       await painelSaveBanner(senha, banner)
       notify(
-        banner ? 'Banner salvo — já vale na home. ✓' : 'Banner removido da home.',
+        banner
+          ? 'Banner salvo — já vale na home. ✓'
+          : 'Banner removido da home.',
       )
     } catch (e) {
       notify(e instanceof Error ? e.message : 'Erro ao salvar o banner.')
@@ -464,9 +471,9 @@ export const AdminPanel = () => {
   })
   const [feats, setFeats] = useState<string[]>([])
   const [featInput, setFeatInput] = useState('')
-  const [photos, setPhotos] = useState<{ name: string; url: string; file: File }[]>(
-    [],
-  )
+  const [photos, setPhotos] = useState<
+    { name: string; url: string; file: File }[]
+  >([])
   const [saving, setSaving] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -506,7 +513,8 @@ export const AdminPanel = () => {
   }
 
   const deletarSiteEmp = async (e: PainelSiteEmp) => {
-    if (!window.confirm(`Apagar "${e.nome}"? Some do site imediatamente.`)) return
+    if (!window.confirm(`Apagar "${e.nome}"? Some do site imediatamente.`))
+      return
     try {
       await painelDeleteSiteEmp(senha, e.id)
       setDestaques((prev) => prev.filter((d) => d.slug !== e.id))
@@ -699,18 +707,17 @@ export const AdminPanel = () => {
     { key: 'bairros', label: 'Bairros', icon: I.pin },
   ]
 
+  const { branding } = getTenantConfig()
+
   return (
     <div className="min-h-screen bg-[#f6f7f9] font-manrope text-[#1a1a1a] flex">
       {/* Sidebar */}
       <aside className="hidden md:flex w-[248px] flex-shrink-0 flex-col border-r border-[#e8e8e8] bg-white">
+        {/* Logo do TENANT (o <Logo> resolve asset ou wordmark). Estava fixo em
+            /abyara-30-navy.png com alt "Abyara": o painel de qualquer tenant
+            abria com a marca da Abyara no topo. */}
         <div className="h-[68px] flex items-center px-6 border-b border-[#f0f0f0]">
-          <Image
-            src="/abyara-30-navy.png"
-            alt="Abyara"
-            width={120}
-            height={30}
-            className="h-7 w-auto object-contain"
-          />
+          <Logo variant="dark" size="lg" />
         </div>
         <nav className="flex-1 p-3 flex flex-col gap-1">
           {nav.map((n) => {
@@ -731,13 +738,20 @@ export const AdminPanel = () => {
         <div className="p-4 border-t border-[#f0f0f0]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full bg-[#298ee6] text-white grid place-items-center text-[13px] font-bold">
-              A
+              {branding.name.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold truncate">Admin Abyara</p>
-              <p className="text-[11px] text-[#9a9a9a] truncate">
-                admin@abyara.com.br
+              <p className="text-[13px] font-semibold truncate">
+                Admin {branding.name}
               </p>
+              {/* E-mail só se o tenant tiver um cadastrado. Antes era o literal
+                  "admin@abyara.com.br", que nem existe — placeholder passando
+                  por endereço real de contato. */}
+              {branding.email && (
+                <p className="text-[11px] text-[#9a9a9a] truncate">
+                  {branding.email}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -804,7 +818,9 @@ export const AdminPanel = () => {
                   {
                     label: 'Bairros na carteira',
                     value:
-                      authed && bairrosState === 'loaded' ? bairros.length : '—',
+                      authed && bairrosState === 'loaded'
+                        ? bairros.length
+                        : '—',
                     hint: 'agregado do catálogo',
                   },
                   {
@@ -831,7 +847,9 @@ export const AdminPanel = () => {
                     <p className="text-[28px] font-extrabold mt-1 leading-none">
                       {c.value}
                     </p>
-                    <p className="text-[12px] text-[#a0a0a0] mt-1.5">{c.hint}</p>
+                    <p className="text-[12px] text-[#a0a0a0] mt-1.5">
+                      {c.hint}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -1002,9 +1020,7 @@ export const AdminPanel = () => {
               >
                 <I.upload className="w-8 h-8 text-[#298ee6]" />
                 <p className="text-[15px] font-semibold text-[#1a1a1a]">
-                  {avulsoBusy
-                    ? 'Enviando…'
-                    : 'Clique para enviar fotos pro R2'}
+                  {avulsoBusy ? 'Enviando…' : 'Clique para enviar fotos pro R2'}
                 </p>
                 <p className="text-[13px] text-[#8a8a8a]">
                   JPG, PNG ou WEBP — até 10MB cada. Devolve a URL pública.
@@ -1160,7 +1176,9 @@ export const AdminPanel = () => {
                         <button
                           type="button"
                           onClick={() =>
-                            setBanner((b) => (b ? { ...b, ativo: !b.ativo } : b))
+                            setBanner((b) =>
+                              b ? { ...b, ativo: !b.ativo } : b,
+                            )
                           }
                           className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 ${banner.ativo ? 'bg-[#298ee6]' : 'bg-[#d8d8d8]'}`}
                           aria-label="Ligar ou desligar o banner"
@@ -1372,7 +1390,9 @@ export const AdminPanel = () => {
                                           onClick={() =>
                                             setDestaqueImage(
                                               e.slug,
-                                              isChosen && item?.image ? '' : url,
+                                              isChosen && item?.image
+                                                ? ''
+                                                : url,
                                             )
                                           }
                                           title={
@@ -1430,7 +1450,9 @@ export const AdminPanel = () => {
                   ) para ver os bairros reais da carteira.
                 </div>
               ) : bairrosState === 'loading' ? (
-                <p className="text-[14px] text-[#8a8a8a]">Carregando bairros…</p>
+                <p className="text-[14px] text-[#8a8a8a]">
+                  Carregando bairros…
+                </p>
               ) : bairrosState === 'error' ? (
                 <div className="text-[14px] text-[#c0392b] flex items-center gap-3">
                   Não foi possível carregar os bairros.

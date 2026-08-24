@@ -1,6 +1,7 @@
 'use client'
 
 import type { IProperty } from '@/domain/models'
+import { getTenantConfig } from '@/infra/config/tenant'
 import { type IAgency, MOCK_AGENCIES, MOCK_PROPERTIES } from '@/infra/mocks'
 import { PropertyHoverActions } from '@/presentation/components/PropertyHoverActions'
 import {
@@ -256,7 +257,7 @@ export function AgencyDetailsPage() {
 
   const handleContact = () => {
     const msg = encodeURIComponent(
-      `Ola! Vi a ${agency.name} no portal Abyara e gostaria de anunciar meu imovel.`,
+      `Olá! Vi a ${agency.name} no portal ${getTenantConfig().branding.name} e gostaria de anunciar meu imóvel.`,
     )
     window.open(`https://wa.me/${agency.whatsapp}?text=${msg}`, '_blank')
   }

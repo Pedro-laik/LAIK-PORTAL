@@ -1,15 +1,25 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { toast } from 'react-toastify'
-import { ChevronRight12Regular, Search20Regular, ChevronLeft20Regular } from '@fluentui/react-icons'
-import { MainLayout } from '@/presentation/layouts/MainLayout'
 import { getTenantConfig } from '@/infra/config/tenant'
+import { MainLayout } from '@/presentation/layouts/MainLayout'
+import {
+  ChevronLeft20Regular,
+  ChevronRight12Regular,
+  Search20Regular,
+} from '@fluentui/react-icons'
+import Link from 'next/link'
+import { useState } from 'react'
+import { toast } from 'react-toastify'
 
 /* ── Types ── */
 type Step = 'form' | 'results'
-type PropertyType = 'apartamento' | 'casa' | 'cobertura' | 'terreno' | 'comercial' | 'rural'
+type PropertyType =
+  | 'apartamento'
+  | 'casa'
+  | 'cobertura'
+  | 'terreno'
+  | 'comercial'
+  | 'rural'
 type Purpose = 'venda' | 'locacao'
 
 interface FormData {
@@ -37,7 +47,11 @@ const PURPOSE_OPTIONS: { label: string; value: Purpose }[] = [
 ]
 
 /* ── Pill component ── */
-const Pill = ({ label, selected, onClick }: { label: string; selected: boolean; onClick: () => void }) => (
+const Pill = ({
+  label,
+  selected,
+  onClick,
+}: { label: string; selected: boolean; onClick: () => void }) => (
   <button
     type="button"
     onClick={onClick}
@@ -78,7 +92,7 @@ function buildWhatsappMessage(form: FormData): string {
     .join(' | ')
 
   return [
-    'Olá! Gostaria de anunciar meu imóvel com a Abyara.',
+    `Olá! Gostaria de anunciar meu imóvel com a ${getTenantConfig().branding.name}.`,
     `Tipo: ${tipo}`,
     pretensao ? `Pretensão: ${pretensao}` : '',
     form.address.trim() ? `Endereço: ${form.address.trim()}` : '',
@@ -109,7 +123,8 @@ export function AdvertisePage() {
     }))
   }
 
-  const canProceed = form.propertyType && form.purposes.length > 0 && form.address.trim()
+  const canProceed =
+    form.propertyType && form.purposes.length > 0 && form.address.trim()
 
   const handleSearch = () => {
     if (!form.propertyType) {
@@ -137,12 +152,17 @@ export function AdvertisePage() {
       <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-6 sm:py-8">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 mb-6 text-sm font-manrope">
-          <Link href="/" className="text-[#808080] hover:text-[#298ee6] transition-colors">
+          <Link
+            href="/"
+            className="text-[#808080] hover:text-[#298ee6] transition-colors"
+          >
             Inicio
           </Link>
           <ChevronRight12Regular className="text-[#d8d8d8] size-3" />
           <span className="text-[#1a1a1a] font-medium">
-            {step === 'form' ? 'Anunciar imovel' : 'Falar com a Abyara'}
+            {step === 'form'
+              ? 'Anunciar imóvel'
+              : `Falar com a ${getTenantConfig().branding.name}`}
           </span>
         </nav>
 
@@ -153,7 +173,8 @@ export function AdvertisePage() {
               Vender ou alugar seu imovel
             </h1>
             <p className="font-manrope text-sm text-[#808080] mb-8">
-              Preencha as informacoes do seu imovel e fale com um consultor Abyara.
+              Preencha as informações do seu imóvel e fale com um consultor{' '}
+              {getTenantConfig().branding.name}.
             </p>
 
             {/* Tipo de imovel */}
@@ -167,7 +188,9 @@ export function AdvertisePage() {
                     key={opt.value}
                     label={opt.label}
                     selected={form.propertyType === opt.value}
-                    onClick={() => setForm({ ...form, propertyType: opt.value })}
+                    onClick={() =>
+                      setForm({ ...form, propertyType: opt.value })
+                    }
                   />
                 ))}
               </div>
@@ -178,7 +201,9 @@ export function AdvertisePage() {
               <h3 className="font-manrope text-base font-bold text-[#1a1a1a] mb-3">
                 Qual a pretensao?
               </h3>
-              <p className="font-manrope text-xs text-[#808080] mb-2">Voce pode selecionar as duas opcoes</p>
+              <p className="font-manrope text-xs text-[#808080] mb-2">
+                Voce pode selecionar as duas opcoes
+              </p>
               <div className="flex flex-wrap gap-2">
                 {PURPOSE_OPTIONS.map((opt) => (
                   <Pill
@@ -199,11 +224,15 @@ export function AdvertisePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {form.purposes.includes('venda') && (
                   <div className="border border-[#d8d8d8] rounded-xl px-4 py-3 focus-within:border-[#298ee6] transition-colors">
-                    <label className="block text-xs text-[#808080] font-manrope mb-0.5">Valor de venda</label>
+                    <label className="block text-xs text-[#808080] font-manrope mb-0.5">
+                      Valor de venda
+                    </label>
                     <input
                       type="text"
                       value={form.salePrice}
-                      onChange={(e) => setForm({ ...form, salePrice: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, salePrice: e.target.value })
+                      }
                       placeholder="R$ 0,00"
                       className="w-full bg-transparent text-base text-[#1a1a1a] font-manrope outline-none"
                     />
@@ -211,11 +240,15 @@ export function AdvertisePage() {
                 )}
                 {form.purposes.includes('locacao') && (
                   <div className="border border-[#d8d8d8] rounded-xl px-4 py-3 focus-within:border-[#298ee6] transition-colors">
-                    <label className="block text-xs text-[#808080] font-manrope mb-0.5">Valor de locacao</label>
+                    <label className="block text-xs text-[#808080] font-manrope mb-0.5">
+                      Valor de locacao
+                    </label>
                     <input
                       type="text"
                       value={form.rentPrice}
-                      onChange={(e) => setForm({ ...form, rentPrice: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, rentPrice: e.target.value })
+                      }
                       placeholder="R$ 0,00/mes"
                       className="w-full bg-transparent text-base text-[#1a1a1a] font-manrope outline-none"
                     />
@@ -235,12 +268,18 @@ export function AdvertisePage() {
                 Qual o endereco do imovel?
               </h3>
               <div className="border border-[#d8d8d8] rounded-xl px-4 py-3 focus-within:border-[#298ee6] transition-colors">
-                <label className="block text-xs text-[#808080] font-manrope mb-0.5">Endereco completo</label>
+                <label className="block text-xs text-[#808080] font-manrope mb-0.5">
+                  Endereco completo
+                </label>
                 <input
                   type="text"
                   value={form.address}
                   onChange={(e) => {
-                    setForm({ ...form, address: e.target.value, city: 'Sao Paulo' })
+                    setForm({
+                      ...form,
+                      address: e.target.value,
+                      city: 'Sao Paulo',
+                    })
                   }}
                   placeholder="Rua, numero, bairro, cidade..."
                   className="w-full bg-transparent text-base text-[#1a1a1a] font-manrope outline-none"
@@ -276,18 +315,30 @@ export function AdvertisePage() {
 
             <div className="rounded-2xl border border-[#f2f2f2] bg-white p-8 flex flex-col items-center text-center">
               <div className="w-16 h-16 rounded-full bg-[#25D366]/10 flex items-center justify-center mb-5">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden>
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" fill="#25D366" />
-                  <path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.304A9.956 9.956 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.952 7.952 0 0 1-4.073-1.117l-.292-.173-3.027.793.807-2.952-.19-.303A7.96 7.96 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z" fill="#25D366" />
+                <svg
+                  width="30"
+                  height="30"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden
+                >
+                  <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"
+                    fill="#25D366"
+                  />
+                  <path
+                    d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.304A9.956 9.956 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.952 7.952 0 0 1-4.073-1.117l-.292-.173-3.027.793.807-2.952-.19-.303A7.96 7.96 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"
+                    fill="#25D366"
+                  />
                 </svg>
               </div>
               <h1 className="font-manrope text-2xl sm:text-3xl font-bold text-[#1a1a1a] mb-2">
                 Quase lá!
               </h1>
               <p className="font-manrope text-sm text-[#595959] leading-relaxed max-w-[420px] mb-6">
-                Recebemos os dados do seu imovel. Fale agora com um consultor Abyara
-                pelo WhatsApp — a mensagem ja vai preenchida com as informacoes que voce
-                preencheu.
+                Recebemos os dados do seu imóvel. Fale agora com um consultor{' '}
+                {getTenantConfig().branding.name} pelo WhatsApp — a mensagem já
+                vai preenchida com as informações que você preencheu.
               </p>
               {whatsappUrl ? (
                 <a

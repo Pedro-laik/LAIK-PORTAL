@@ -2,6 +2,7 @@
 
 import type { IProperty } from '@/domain/models'
 import type { AssistantKey, IChatMessage } from '@/domain/models/chat'
+import { getTenantConfig } from '@/infra/config/tenant'
 import { MOCK_PROPERTIES } from '@/infra/mocks'
 import {
   assistantIdentity,
@@ -191,6 +192,7 @@ export const LyaChatPanel = ({
   // abria a Gaby E roteava o SDR pra ela -- nao era so o rotulo (Ygor, 21/08).
   const assistantKey = assistant ?? defaultAssistant()
   const { name: assistantName } = assistantIdentity(assistantKey)
+  const { branding } = getTenantConfig()
   const { isLoggedIn } = usePropertyActions()
   const { userData } = useProfile()
   const {
@@ -325,11 +327,24 @@ export const LyaChatPanel = ({
                 {assistantName}, sua assistente
               </h2>
             </div>
-            <div className="flex items-center gap-1 text-[10px] text-[#808080] font-manrope">
-              <span>
-                IA <span className="font-semibold text-[#1B3A6B]">Abyara</span>
-              </span>
-            </div>
+            {/* "IA <marca>" — a marca vinha ESCRITA "Abyara" aqui (com o navy dela
+                fixo), então o chat de qualquer tenant se anunciava como IA da
+                Abyara. Sai do branding. Some quando o assistente tem o nome da
+                própria marca (portal Laik → evita "Laik, sua assistente / IA
+                Laik"). Cor por style inline: Tailwind não aceita valor de runtime. */}
+            {assistantName !== branding.name && (
+              <div className="flex items-center gap-1 text-[10px] text-[#808080] font-manrope">
+                <span>
+                  IA{' '}
+                  <span
+                    className="font-semibold"
+                    style={{ color: branding.primaryColor }}
+                  >
+                    {branding.name}
+                  </span>
+                </span>
+              </div>
+            )}
           </div>
           <button
             type="button"

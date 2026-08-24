@@ -1,4 +1,5 @@
 import type { IProperty } from '@/domain/models'
+import { getTenantConfig } from '@/infra/config/tenant'
 import { makePropertyGateway } from '@/main/factories/infra/gateways'
 import {
   BreadcrumbJsonLd,
@@ -6,6 +7,11 @@ import {
 } from '@/presentation/components/seo/JsonLd'
 import type { Metadata } from 'next'
 import ImovelContent from './ImovelContent'
+
+// Marca e URL do tenant ativo. Estavam fixos em "Abyara" /
+// "https://www.abyara.com.br", entao qualquer tenant publicava a marca e o
+// dominio de outro nos metadados e no JSON-LD que o Google indexa.
+const { branding, siteUrl: tenantSiteUrl } = getTenantConfig()
 
 interface Props {
   params: Promise<{ id: string }>
@@ -30,7 +36,7 @@ function getSeoDescription(property: IProperty): string {
     property.bedrooms ? `${property.bedrooms} quartos.` : '',
     property.area ? `${property.area}m2.` : '',
     price ? `Valor: ${price}.` : '',
-    'Fale com a Abyara para receber atendimento.',
+    `Fale com a ${branding.name} para receber atendimento.`,
   ]
     .filter(Boolean)
     .join(' ')
@@ -47,10 +53,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.abyara.com.br'
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || tenantSiteUrl
   const propertyUrl = `${baseUrl}/imovel/${property.id}`
-  const seoTitle = `${property.title} | ${property.neighborhood || property.city || 'Abyara'}`
+  const seoTitle = `${property.title} | ${property.neighborhood || property.city || branding.name}`
   const seoDescription = getSeoDescription(property)
   const images = property.images?.length
     ? property.images.slice(0, 4).map((img) => ({
@@ -76,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: propertyUrl,
       images,
       locale: 'pt_BR',
-      siteName: 'Abyara',
+      siteName: branding.name,
     },
     twitter: {
       card: images.length ? 'summary_large_image' : 'summary',
@@ -90,8 +95,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ImovelPage({ params }: Props) {
   const { id } = await params
   const property = await getProperty(id)
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.abyara.com.br'
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || tenantSiteUrl
 
   return (
     <>

@@ -1,7 +1,13 @@
+import { getTenantConfig } from '@/infra/config/tenant'
 import { MOCK_PROJECTS } from '@/infra/mocks'
 import { BreadcrumbJsonLd } from '@/presentation/components/seo/JsonLd'
 import type { Metadata } from 'next'
 import ProjetoContent from './ProjetoContent'
+
+// Marca do tenant ativo. Os metadados citavam "Abyara" fixo, entao todo tenant
+// anunciava a marca de outro (e o titulo saia "X | Abyara | <marca>", porque o
+// layout ja aplica o template `%s | ${branding.name}`).
+const { name: brand } = getTenantConfig().branding
 
 interface Props {
   params: Promise<{ id: string }>
@@ -46,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           ]
         : [],
       locale: 'pt_BR',
-      siteName: 'Abyara',
+      siteName: brand,
     },
     twitter: {
       card: 'summary_large_image',

@@ -135,10 +135,13 @@ function buildLeadMessage(body: {
     )
   }
 
-  // 3) origem/campanha — "site abyara {campanha}" (via GTM quando houver UTM)
+  // 3) origem/campanha (via GTM quando houver UTM). A origem sai do
+  // `leadSource` do tenant — estava escrita "site abyara" fixo, então o lead de
+  // qualquer tenant chegava no CRM marcado como da Abyara.
+  const origem = getTenantConfig().leadSource
   const campanha = body.campaign?.trim()
-    ? `site abyara ${body.campaign.trim()}`
-    : 'site abyara'
+    ? `${origem} ${body.campaign.trim()}`
+    : origem
   const via = body.campaign?.trim() ? ' — via Google Tag Manager' : ''
   parts.push(`[Origem: ${campanha}${via}]`)
 
