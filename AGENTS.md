@@ -113,6 +113,23 @@ gcloud.cmd builds submit --config cloudbuild.laik.yaml --region southamerica-eas
 13. **Fim de linha é LF**, fixado no `.gitattributes`. A cópia inicial veio em CRLF
     e o Biome acusou ~170 erros de formato em arquivo que ninguém tinha tocado.
 
+## Banco (importante)
+
+O portal Laik **não lê mais o cluster da Abyara**. Lê `laik_portal_site`, um banco
+no cluster da **Laik** (`laikbr`) com uma CÓPIA do catálogo — sandbox para o time
+externo (wegile) mexer sem alcançar produção.
+
+- Qual banco é lido sai de `MONGODB_DB` (`src/lib/mongodb.ts` → `MONGO_DB`),
+  padrão `ABY-SITE`. No serviço `lya-portal-laik` está `laik_portal_site`.
+- Recopiar: `scripts/copiar-catalogo-para-laik.mjs` (dry-run por padrão).
+- ⚠️ **O mesmo cluster hospeda `laik_crm`, com leads e conversas reais (PII).**
+  O usuário do Atlas do time externo tem que ser `readWrite` **restrito a
+  `laik_portal_site`**. `readWriteAnyDatabase` derruba a proteção inteira.
+- A cópia é um **retrato**, não um espelho: não há sync. Mudança feita no painel
+  do site da Abyara depois da cópia não chega aqui.
+- As fotos continuam no **R2** (bucket público de leitura); o Mongo só guarda a
+  URL. Por isso a cópia não move arquivo nenhum.
+
 ## Mapa do projeto
 
 Clean architecture. `src/domain` (modelos + interfaces de gateway) ← `src/infra`

@@ -103,8 +103,10 @@ Adicionado: `cloudbuild.laik.yaml`, `.gitattributes` (LF).
 - **Credenciais**: as mesmas do portal Prontos em produção, lidas do próprio Cloud
   Run (`gcloud run services describe lya-portal-prontos`). Não estão neste repo e
   **não devem entrar nele** — entram no serviço via `--update-env-vars`.
-- **Mongo Atlas** — DB `ABY-SITE`, o mesmo dos sites da Abyara. O laik grava em
-  chaves próprias (`home_featured_laik`, `home_banner_laik`), então não colide.
+- **Mongo Atlas** — desde 24/08 o portal Laik lê **`laik_portal_site`**, no
+  cluster da **Laik** (`laikbr.4a9t209`), e não mais o `ABY-SITE` do cluster da
+  Abyara (`cluster0.tqpyumx`). É uma cópia do catálogo (2105 docs em 7 coleções),
+  feita para servir de sandbox ao time externo. Ver seção 9.
 - **Cloudflare R2** — bucket `abyara-site`, compartilhado.
 - **GitHub** `Pedro-laik/LAIK-PORTAL`.
 
@@ -191,3 +193,39 @@ do laik (é aditivo e reversível, mas é escrita em banco compartilhado — com
 - **O "else" de um ternário é uma decisão.** Todo `tenant === X ? a : b` neste
   código escondia "e todo o resto é Abyara". Foi a raiz de quase todo vazamento de
   marca que este trabalho teve que caçar.
+
+---
+
+## 9. O sandbox do time externo (24/08/2026)
+
+O time do **wegile** (`harjit@wegile.com`, `deepak@wegile.com`) precisa mexer no
+banco do portal sem poder quebrar produção.
+
+**Por que não bastava dar acesso ao cluster da Laik:** ele É produção — hospeda
+`laik_crm`, com leads e conversas reais (dado pessoal). Dar o cluster não isolaria
+ninguém; só trocaria qual produção quebra, e entregaria PII a fornecedor externo.
+
+**O desenho:**
+
+```
+cluster laikbr (Laik)
+├── laik_crm            ← leads/PII        (wegile NÃO enxerga)
+├── laik_prontos                            (wegile NÃO enxerga)
+├── laik_sigavi_mirror                      (wegile NÃO enxerga)
+└── laik_portal_site    ← a cópia, readWrite para o wegile
+```
+
+Copiado de `ABY-SITE` com `scripts/copiar-catalogo-para-laik.mjs --apply`:
+bairros 57 · catalogo_imoveis_prontos 1304 · config 5 · conteudo 99 ·
+empreendimentos_site 0 · imoveis 598 · plantas_tipologias 42 = **2105 docs**.
+`sync_locks` ficou de fora de propósito (lock operacional).
+
+**Passo manual que ainda vale, e é o que sustenta tudo:** no Atlas,
+*Database Access → Add New Database User → Specific Privileges*, `readWrite`
+apenas em `laik_portal_site`. Um usuário por pessoa, não compartilhado — assim dá
+pra revogar um sem derrubar o resto. **Se sair `readWriteAnyDatabase`, a proteção
+inteira cai.** E lembrar do *Network Access* (IP allowlist), senão conecta nada.
+
+**Limite conhecido:** é um retrato, não um espelho. Não há sincronização — o que
+mudar no painel do site da Abyara depois da cópia não chega aqui. Recopiar é rodar
+o script de novo com `--force`.
