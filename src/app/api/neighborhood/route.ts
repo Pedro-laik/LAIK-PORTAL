@@ -2,7 +2,7 @@ import {
   type NeighborhoodInfo,
   computeNeighborhoodInfo,
 } from '@/infra/gateways/neighborhoodPlaces'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 import { NextRequest, NextResponse } from 'next/server'
 
 /**
@@ -26,7 +26,7 @@ import { NextRequest, NextResponse } from 'next/server'
  * vago. Só devolve { found: false } quando não existe NADA em cache.
  */
 
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'bairros'
 const TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 dias
 

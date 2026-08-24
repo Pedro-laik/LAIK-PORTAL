@@ -1,5 +1,5 @@
-import { getMongoClient } from '@/lib/mongodb'
 import { invalidateProntosCatalogCache } from '@/infra/gateways/ProntosPropertyGateway'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 import type { Filter } from 'mongodb'
 
 /**
@@ -11,7 +11,7 @@ import type { Filter } from 'mongodb'
  *
  * Toda escrita invalida o cache do gateway de leitura (reflete no site na hora).
  */
-const DB = process.env.PRONTOS_MONGO_DB || 'ABY-SITE'
+const DB = process.env.PRONTOS_MONGO_DB || MONGO_DB
 const COLLECTION = process.env.PRONTOS_COLLECTION || 'catalogo_imoveis_prontos'
 
 /** Shape achatado que o painel edita (mapeado de/para o doc aninhado). */
@@ -124,7 +124,9 @@ function toAdminItem(d: Record<string, unknown>): CatalogAdminItem {
     // cálculo do ProntosPropertyGateway (site) — ver ali o porquê do campo
     // separado (o sync automático Kenlo→Mongo só toca `active`, nunca `active_override`).
     active:
-      typeof d.active_override === 'boolean' ? d.active_override : d.active !== false,
+      typeof d.active_override === 'boolean'
+        ? d.active_override
+        : d.active !== false,
     source: str(d.source) || 'kenlo',
   }
 }
@@ -161,8 +163,10 @@ function buildSet(patch: Partial<CatalogAdminItem>): Record<string, unknown> {
   }
   if (patch.brokerName !== undefined) set['broker.name'] = patch.brokerName
   // Preço define a finalidade (a Kenlo não manda is_sale/is_rent).
-  if (patch.salePrice !== undefined) set['transaction.sale'] = patch.salePrice > 0
-  if (patch.rentPrice !== undefined) set['transaction.rent'] = patch.rentPrice > 0
+  if (patch.salePrice !== undefined)
+    set['transaction.sale'] = patch.salePrice > 0
+  if (patch.rentPrice !== undefined)
+    set['transaction.rent'] = patch.rentPrice > 0
   if (patch.fotos !== undefined) {
     set.fotos = patch.fotos.map((url, i) => ({
       r2_url: url,
@@ -214,7 +218,9 @@ export async function listCatalogAdmin(
       ],
     })
   }
-  const filter: Filter<Record<string, unknown>> = and.length ? { $and: and } : {}
+  const filter: Filter<Record<string, unknown>> = and.length
+    ? { $and: and }
+    : {}
   if (params.purpose === 'comprar') filter['price.sale'] = { $gt: 0 }
   if (params.purpose === 'alugar') filter['price.rent'] = { $gt: 0 }
 
@@ -287,7 +293,8 @@ export async function createCatalogAdmin(
   }
   invalidateProntosCatalogCache()
   const created = await getCatalogAdmin(reference)
-  if (!created) throw new Error('createCatalogAdmin: falha ao reler o doc criado')
+  if (!created)
+    throw new Error('createCatalogAdmin: falha ao reler o doc criado')
   return created
 }
 

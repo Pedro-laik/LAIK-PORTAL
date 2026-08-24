@@ -1,7 +1,7 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { getTenantConfig } from '@/infra/config/tenant'
 import { invalidateProntosCatalogCache } from '@/infra/gateways/ProntosPropertyGateway'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { type NextRequest, NextResponse } from 'next/server'
 
 /**
@@ -21,7 +21,7 @@ import { type NextRequest, NextResponse } from 'next/server'
  */
 export const maxDuration = 800
 
-const DB = process.env.PRONTOS_MONGO_DB || 'ABY-SITE'
+const DB = process.env.PRONTOS_MONGO_DB || MONGO_DB
 const COLLECTION = process.env.PRONTOS_COLLECTION || 'catalogo_imoveis_prontos'
 const LOCK_ID = 'kenlo_sync_lock'
 const LOCK_TTL_MS = 15 * 60 * 1000 // 15min — maior que o intervalo do scheduler
@@ -117,7 +117,9 @@ function kenloUserInfo(): string {
 }
 
 /** 1 tentativa da Kenlo. Sem retry — quem chama decide (kenloGetWithRetry). */
-async function kenloGetOnce(path: string): Promise<{ total: number; hits: KenloHit[] }> {
+async function kenloGetOnce(
+  path: string,
+): Promise<{ total: number; hits: KenloHit[] }> {
   const res = await fetch(`https://imob-api.kenlo-open.com${path}`, {
     headers: {
       'X-API-Key': process.env.KENLO_API_KEY || '',
@@ -126,14 +128,19 @@ async function kenloGetOnce(path: string): Promise<{ total: number; hits: KenloH
     signal: AbortSignal.timeout(60_000),
   })
   if (!res.ok) {
-    throw new Error(`Kenlo ${res.status} em ${path}: ${(await res.text()).slice(0, 200)}`)
+    throw new Error(
+      `Kenlo ${res.status} em ${path}: ${(await res.text()).slice(0, 200)}`,
+    )
   }
   return res.json()
 }
 
 /** A Kenlo é flaky (504/timeout esporádico observado em produção) — isso roda
  *  sem supervisão numa agenda, então tenta de novo antes de desistir da página. */
-async function kenloGet(path: string, tries = 4): Promise<{ total: number; hits: KenloHit[] }> {
+async function kenloGet(
+  path: string,
+  tries = 4,
+): Promise<{ total: number; hits: KenloHit[] }> {
   let lastErr: unknown
   for (let i = 0; i < tries; i++) {
     try {
@@ -151,7 +158,9 @@ async function fetchAllListings(): Promise<KenloHit[]> {
   let page = 0
   const all: KenloHit[] = []
   while (true) {
-    const j = await kenloGet(`/v1/listings?scope=agency&per_page=${perPage}&page_num=${page}`)
+    const j = await kenloGet(
+      `/v1/listings?scope=agency&per_page=${perPage}&page_num=${page}`,
+    )
     const hits = j.hits || []
     if (!hits.length) break
     all.push(...hits)
@@ -262,7 +271,9 @@ function toDoc(h: KenloHit, fotos: { r2_url: string; order: number }[]) {
       lat: h.location_latitude || 0,
       lng: h.location_longitude || 0,
     },
-    enterprise: h.enterprise ? { id: h.enterprise_id || null, name: h.enterprise } : null,
+    enterprise: h.enterprise
+      ? { id: h.enterprise_id || null, name: h.enterprise }
+      : null,
     broker: h.brokers?.[0]
       ? { id: h.brokers[0].broker_id, name: h.brokers[0].broker_name }
       : null,
@@ -300,7 +311,10 @@ export async function POST(request: NextRequest) {
   // scheduler, disparo manual em cima da hora, etc.).
   const now = new Date()
   const lockRes = await locks.updateOne(
-    { _id: LOCK_ID, $or: [{ lockedUntil: { $lt: now } }, { lockedUntil: { $exists: false } }] } as never,
+    {
+      _id: LOCK_ID,
+      $or: [{ lockedUntil: { $lt: now } }, { lockedUntil: { $exists: false } }],
+    } as never,
     { $set: { lockedUntil: new Date(now.getTime() + LOCK_TTL_MS) } },
     { upsert: true },
   )
@@ -308,7 +322,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'sync_ja_em_andamento' }, { status: 409 })
   }
 
-  const stats = { imoveis: 0, pulados: 0, erros: 0, fotosSubidas: 0, inativados: 0 }
+  const stats = {
+    imoveis: 0,
+    pulados: 0,
+    erros: 0,
+    fotosSubidas: 0,
+    inativados: 0,
+  }
   try {
     const hits = await fetchAllListings()
 
@@ -320,7 +340,11 @@ export async function POST(request: NextRequest) {
           { reference: ref },
           { projection: { fotos_count: 1 } },
         )
-        if (existing && existing.fotos_count === photos.length && photos.length > 0) {
+        if (
+          existing &&
+          existing.fotos_count === photos.length &&
+          photos.length > 0
+        ) {
           // Fotos iguais — mas os DADOS (preço, área etc.) podem ter mudado na
           // Kenlo, então atualizam sempre. NÃO toca active_override/title_site.
           const doc: Partial<ReturnType<typeof toDoc>> = toDoc(h, [])
@@ -338,7 +362,10 @@ export async function POST(request: NextRequest) {
           photos.map((p, i) => uploadPhoto(ref, i, bestPhotoUrl(p) as string)),
         )
         const fotos = uploaded
-          .filter((f): f is { r2_url: string; order: number; source_url: string } => !!f)
+          .filter(
+            (f): f is { r2_url: string; order: number; source_url: string } =>
+              !!f,
+          )
           .sort((a, b) => a.order - b.order)
         stats.fotosSubidas += fotos.length
 
@@ -360,7 +387,13 @@ export async function POST(request: NextRequest) {
     const refs = hits.map((h) => h.property_reference || String(h.id))
     const stale = await coll.updateMany(
       { source: 'kenlo', reference: { $nin: refs } },
-      { $set: { active: false, inactive_since: new Date(), synced_at: new Date() } },
+      {
+        $set: {
+          active: false,
+          inactive_since: new Date(),
+          synced_at: new Date(),
+        },
+      },
     )
     stats.inativados = stale.modifiedCount
 
@@ -368,8 +401,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, ...stats, total_kenlo: hits.length })
   } catch (error) {
     console.error('[sync-prontos] erro geral', error)
-    return NextResponse.json({ error: 'erro_no_sync', ...stats }, { status: 500 })
+    return NextResponse.json(
+      { error: 'erro_no_sync', ...stats },
+      { status: 500 },
+    )
   } finally {
-    await locks.updateOne({ _id: LOCK_ID } as never, { $set: { lockedUntil: new Date() } })
+    await locks.updateOne({ _id: LOCK_ID } as never, {
+      $set: { lockedUntil: new Date() },
+    })
   }
 }

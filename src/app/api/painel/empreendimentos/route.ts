@@ -1,5 +1,5 @@
 import { invalidateContentCache } from '@/infra/gateways/AbyaraContentGateway'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 import { type NextRequest, NextResponse } from 'next/server'
 
 /**
@@ -10,7 +10,7 @@ import { type NextRequest, NextResponse } from 'next/server'
  * Auth: `Authorization: Bearer <PAINEL_SENHA>` (env server-side). Sem a env o
  * painel fica somente-demonstração (503). A senha nunca vai pro bundle.
  */
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'conteudo'
 
 // Limites de tamanho (o destaqueTexto curto é pedido do negócio: banner enxuto).
@@ -114,7 +114,10 @@ export async function PUT(request: NextRequest) {
 
   const $set: Record<string, unknown> = {}
   if ('descricao' in body) {
-    if (typeof body.descricao !== 'string' || body.descricao.length > MAX_DESCRICAO)
+    if (
+      typeof body.descricao !== 'string' ||
+      body.descricao.length > MAX_DESCRICAO
+    )
       return NextResponse.json({ error: 'descricao inválida' }, { status: 400 })
     $set.descricao = body.descricao.trim()
   }

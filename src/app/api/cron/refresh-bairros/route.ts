@@ -1,5 +1,5 @@
 import { computeNeighborhoodInfo } from '@/infra/gateways/neighborhoodPlaces'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 import { makePropertyGateway } from '@/main/factories/infra/gateways'
 import { type NextRequest, NextResponse } from 'next/server'
 
@@ -29,7 +29,7 @@ import { type NextRequest, NextResponse } from 'next/server'
  */
 export const maxDuration = 300
 
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'bairros'
 /** Quantos renovar por execução. 34 bairros ÷ 5/dia = base inteira a cada ~7 dias. */
 const DEFAULT_LIMIT = 5

@@ -1,5 +1,5 @@
 import { getTenantConfig } from '@/infra/config/tenant'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 
 /**
  * Depoimentos da home — cadastrados no painel (pedido Abyara 05/08/2026 — Ygor:
@@ -25,7 +25,7 @@ import { getMongoClient } from '@/lib/mongodb'
  *
  * NASCE VAZIO: sem depoimento cadastrado a home não mostra a seção.
  */
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'config'
 const TTL = 60 * 1000 // 1 min
 

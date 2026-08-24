@@ -44,3 +44,14 @@ export function getMongoClient(): Promise<MongoClient> {
 
   return global._mongoClientPromise
 }
+
+/**
+ * Banco do site. Era a string `'ABY-SITE'` repetida em 12 arquivos, o que
+ * amarrava o portal ao banco da Abyara: apontar um tenant para OUTRO cluster
+ * exigia editar código. Agora sai de `MONGODB_DB`, com o valor antigo como
+ * padrão para não mudar o comportamento de quem não setar a env.
+ *
+ * As coleções são as mesmas em qualquer banco (bairros, config, conteudo,
+ * imoveis, empreendimentos_site, plantas_tipologias, catalogo_imoveis_prontos).
+ */
+export const MONGO_DB = process.env.MONGODB_DB || 'ABY-SITE'

@@ -1,5 +1,5 @@
 import { getTenantConfig } from '@/infra/config/tenant'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 
 /**
  * Banner da home — configurável no painel (pedido Abyara 05/08/2026 — Ygor:
@@ -22,7 +22,7 @@ import { getMongoClient } from '@/lib/mongodb'
  * NASCE DESLIGADO: sem imagem cadastrada, `getBanner()` devolve null e a home não
  * renderiza nada. Ninguém vê banner vazio enquanto o marketing não subir a arte.
  */
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'config'
 const TTL = 60 * 1000 // 1 min
 

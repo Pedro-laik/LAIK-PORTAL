@@ -1,6 +1,6 @@
 import type { IProperty } from '@/domain/models'
 import { slugifyName } from '@/infra/converters/AbyaraPropertyConverter'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 
 /**
  * Empreendimentos criados DIRETO no painel (coleção `ABY-SITE.empreendimentos_site`)
@@ -9,7 +9,7 @@ import { getMongoClient } from '@/lib/mongodb'
  *
  * Fonte única do que o painel grava e do que o site lê (mapeado pra IProperty).
  */
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'empreendimentos_site'
 const TTL = 60 * 1000 // 1 min (edição no painel reflete rápido)
 
@@ -52,9 +52,14 @@ export function siteEmpToProperty(e: SiteEmp): IProperty {
   if (e.zona) badges.push(e.zona)
   const tipo = (e.tipo || '').toLowerCase()
   const type = (
-    ['casa', 'apartamento', 'cobertura', 'terreno', 'comercial', 'rural'].includes(
-      tipo,
-    )
+    [
+      'casa',
+      'apartamento',
+      'cobertura',
+      'terreno',
+      'comercial',
+      'rural',
+    ].includes(tipo)
       ? tipo
       : 'apartamento'
   ) as IProperty['type']
@@ -94,7 +99,9 @@ export function siteEmpToProperty(e: SiteEmp): IProperty {
 let cache: { at: number; docs: SiteEmp[] } | null = null
 
 function asStrings(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  return Array.isArray(v)
+    ? v.filter((x): x is string => typeof x === 'string')
+    : []
 }
 
 function normalize(d: Record<string, unknown>): SiteEmp {
@@ -146,7 +153,9 @@ export async function getSiteOnlyProperties(): Promise<IProperty[]> {
 }
 
 /** Um empreendimento só-site por id (pra página de detalhe). */
-export async function getSiteEmpProperty(id: string): Promise<IProperty | null> {
+export async function getSiteEmpProperty(
+  id: string,
+): Promise<IProperty | null> {
   const hit = (await loadDocs()).find((e) => e.id === id)
   return hit ? siteEmpToProperty(hit) : null
 }

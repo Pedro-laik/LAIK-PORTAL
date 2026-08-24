@@ -1,4 +1,4 @@
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 
 /**
  * Imagens reais dos empreendimentos (MongoDB ABY-SITE).
@@ -14,14 +14,31 @@ import { getMongoClient } from '@/lib/mongodb'
  * FOTO DE PRÉDIO (pasta Fachada/Imagens/Fotos), descartando logo/planta/banner/
  * marketing; (3) descarta URLs com acento corrompido (`%EF%BF%BD`) que dão 404.
  */
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'imoveis'
 const TTL = 10 * 60 * 1000 // 10 min
 
 // ───────────────────────── matching nome → projeto ─────────────────────────
 const STOP = new Set([
-  'de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'residencial', 'residence',
-  'offices', 'office', 'home', 'ex', 'edificio', 'ed', 'by', 'the', 'em',
+  'de',
+  'da',
+  'do',
+  'das',
+  'dos',
+  'e',
+  'a',
+  'o',
+  'residencial',
+  'residence',
+  'offices',
+  'office',
+  'home',
+  'ex',
+  'edificio',
+  'ed',
+  'by',
+  'the',
+  'em',
 ])
 
 function fold(s: string): string {
@@ -76,7 +93,8 @@ function imageScore(pasta: string, filename: string): number {
   if (hay.includes('�')) return -1 // acento corrompido → 404
   if (BAD.test(hay)) return -1
   if (/fachada|facade|entrada/.test(hay)) return 100
-  if (/imagem|imagens\s*finais|perspectiv|decorad|render|cena|living/.test(hay)) return 70
+  if (/imagem|imagens\s*finais|perspectiv|decorad|render|cena|living/.test(hay))
+    return 70
   if (/imagens|fotos?|areas?\s*comuns?|apartament/.test(hay)) return 50
   return -1 // não é claramente foto de prédio → ignora (segurança)
 }
@@ -135,7 +153,9 @@ async function loadProjetos(): Promise<Projeto[]> {
     const rawPastas = (doc as { pastas?: unknown }).pastas
     const pastas: Pasta[] = Array.isArray(rawPastas)
       ? rawPastas
-          .filter((p): p is Record<string, unknown> => !!p && typeof p === 'object')
+          .filter(
+            (p): p is Record<string, unknown> => !!p && typeof p === 'object',
+          )
           .map((p) => ({
             pasta: String(p.pasta ?? ''),
             imagens: Array.isArray(p.imagens)
@@ -256,7 +276,9 @@ function plantaImages(pastas: Pasta[]): string[] {
   // da mesma planta (…_R03, …_R04) uma do lado da outra.
   achadas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
   const seen = new Set<string>()
-  return achadas.filter((p) => !seen.has(p.url) && seen.add(p.url)).map((p) => p.url)
+  return achadas
+    .filter((p) => !seen.has(p.url) && seen.add(p.url))
+    .map((p) => p.url)
 }
 
 /**

@@ -6,7 +6,7 @@ import type {
   PropertyPurpose,
   PropertyType,
 } from '@/domain/models'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 
 /**
  * Gateway do site "Abyara Prontos". A fonte-da-verdade é o catálogo migrado da
@@ -18,7 +18,7 @@ import { getMongoClient } from '@/lib/mongodb'
  * planilha/SDR → Mongo. Fail-open: sem Mongo, o site sobe com catálogo vazio
  * em vez de quebrar.
  */
-const DB = process.env.PRONTOS_MONGO_DB || 'ABY-SITE'
+const DB = process.env.PRONTOS_MONGO_DB || MONGO_DB
 const COLLECTION = process.env.PRONTOS_COLLECTION || 'catalogo_imoveis_prontos'
 // Só imóveis com pelo menos uma foto (qualidade do card). Flip p/ false mostra
 // todos, mesmo sem foto. Mesma decisão do ONLY_WITH_IMAGES do Abyara.
@@ -364,8 +364,7 @@ export class ProntosPropertyGateway implements PropertyGateway {
     } else {
       // relevance/newest: listagens com mais fotos primeiro (deterministc).
       result.sort(
-        (a, b) =>
-          b.images.length - a.images.length || a.id.localeCompare(b.id),
+        (a, b) => b.images.length - a.images.length || a.id.localeCompare(b.id),
       )
     }
 

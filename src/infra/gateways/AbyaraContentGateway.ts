@@ -1,4 +1,4 @@
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 
 /**
  * Conteúdo editorial dos empreendimentos (descrição + características) — coleção
@@ -12,7 +12,7 @@ import { getMongoClient } from '@/lib/mongodb'
  * `title` do imóvel — casamento exato, sem fuzzy). Só preenche quando o campo
  * original está vazio (a planilha, se um dia trouxer, tem prioridade).
  */
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'conteudo'
 const TTL = 10 * 60 * 1000 // 10 min
 
@@ -99,8 +99,7 @@ async function load(): Promise<Map<string, EmpreendimentoContent>> {
       ),
       lat: typeof lat === 'number' ? lat : undefined,
       lng: typeof lng === 'number' ? lng : undefined,
-      capaUrl:
-        String((d as { capaUrl?: unknown }).capaUrl ?? '') || undefined,
+      capaUrl: String((d as { capaUrl?: unknown }).capaUrl ?? '') || undefined,
       video: String((d as { video?: unknown }).video ?? '') || undefined,
       destaquePreco:
         String((d as { destaquePreco?: unknown }).destaquePreco ?? '') ||

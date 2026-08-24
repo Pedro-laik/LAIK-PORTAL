@@ -1,4 +1,4 @@
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 import { makePropertyGateway } from '@/main/factories/infra/gateways'
 import { type NextRequest, NextResponse } from 'next/server'
 
@@ -9,13 +9,16 @@ import { type NextRequest, NextResponse } from 'next/server'
  *
  * Auth: `Authorization: Bearer <PAINEL_SENHA>` — igual /api/painel/empreendimentos.
  */
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const BAIRROS_CACHE = 'bairros'
 
 function checkAuth(request: NextRequest): NextResponse | null {
   const senha = process.env.PAINEL_SENHA
   if (!senha) {
-    return NextResponse.json({ error: 'painel_nao_configurado' }, { status: 503 })
+    return NextResponse.json(
+      { error: 'painel_nao_configurado' },
+      { status: 503 },
+    )
   }
   if (request.headers.get('authorization') !== `Bearer ${senha}`) {
     return NextResponse.json({ error: 'senha_incorreta' }, { status: 401 })

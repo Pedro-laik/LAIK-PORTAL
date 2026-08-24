@@ -1,7 +1,7 @@
 import type { IPropertyTypology } from '@/domain/models'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'plantas_tipologias'
 const TTL = 10 * 60 * 1000
 

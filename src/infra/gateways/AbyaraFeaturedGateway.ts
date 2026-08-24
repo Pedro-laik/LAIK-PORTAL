@@ -1,5 +1,5 @@
 import { getTenantConfig } from '@/infra/config/tenant'
-import { getMongoClient } from '@/lib/mongodb'
+import { MONGO_DB, getMongoClient } from '@/lib/mongodb'
 
 /**
  * Destaques da home (carrossel "Empreendimentos em destaque") — configurável no
@@ -15,7 +15,7 @@ import { getMongoClient } from '@/lib/mongodb'
  * O carrossel LÊ isto (via /api/featured, público) e o painel ESCREVE (via
  * /api/painel/destaques, com senha). Cache curto pra refletir rápido no site.
  */
-const DB = 'ABY-SITE'
+const DB = MONGO_DB
 const COLLECTION = 'config'
 const TTL = 60 * 1000 // 1 min
 
@@ -41,7 +41,10 @@ function sanitize(raw: unknown): FeaturedItem[] {
   if (!Array.isArray(raw)) return []
   const out: FeaturedItem[] = []
   for (const it of raw) {
-    const slug = typeof (it as FeaturedItem)?.slug === 'string' ? (it as FeaturedItem).slug.trim() : ''
+    const slug =
+      typeof (it as FeaturedItem)?.slug === 'string'
+        ? (it as FeaturedItem).slug.trim()
+        : ''
     if (!slug) continue
     const caption =
       typeof (it as FeaturedItem)?.caption === 'string'
