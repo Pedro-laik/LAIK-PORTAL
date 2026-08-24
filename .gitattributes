@@ -1,0 +1,18 @@
+# Fim de linha normalizado em LF no repositório.
+#
+# Existe porque a cópia inicial deste repo veio de `git archive` extraído no
+# Windows e saiu inteira em CRLF, o que fez o Biome acusar ~170 erros de formato
+# em arquivos que ninguém tinha tocado. Com isto, o checkout normaliza sozinho e
+# o lint não mede diferença de plataforma.
+* text=auto eol=lf
+
+# Binários — nunca normalizar.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.svg text eol=lf
+*.pdf binary
+*.ico binary
+*.woff binary
+*.woff2 binary

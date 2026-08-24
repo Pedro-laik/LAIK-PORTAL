@@ -1,0 +1,16 @@
+node_modules
+.next
+tsconfig.tsbuildinfo
+next-env.d.ts
+coverage
+.eslintcache
+dist
+sb
+.env
+.env*.local
+.env*.local.bak-*
+.orig
+
+# Dev server logs
+.next-dev.log
+.next-dev.err.log

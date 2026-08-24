@@ -1,0 +1,82 @@
+{
+  "name": "laik-portal",
+  "version": "1.0.0",
+  "description": "Portal imobiliário white-label da Laik (Next.js, multi-tenant)",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit --skipLibCheck",
+    "typecheck:watch": "tsc --noEmit --watch",
+    "lint": "biome check . ",
+    "lint:fix": "npm run lint -- --write",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:ui": "vitest --ui --coverage",
+    "prepare": "husky",
+    "check": "ncu --color -i --format group"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "author": {
+    "name": "Kenlo",
+    "url": "https://www.kenlo.io"
+  },
+  "contributors": [
+    {
+      "name": "Rafael Sampaio",
+      "email": "rafael.sampaio@ingaia.com.br"
+    },
+    {
+      "name": "Pedro Dominici",
+      "email": "pedro.dominici@ingaia.com.br"
+    }
+  ],
+  "license": "Kenlo",
+  "repository": {
+    "type": "git",
+    "url": "git@gitlab.kenlo.io:imob/reports-mf.git"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "25.5.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "autoprefixer": "^10.4.20",
+    "git-commit-msg-linter": "^5.0.8",
+    "globals": "^15.14.0",
+    "husky": "^9.1.7",
+    "npm-check-updates": "^17.1.14",
+    "playwright": "^1.61.0",
+    "postcss": "^8.5.1",
+    "sass": "^1.83.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "vitest": "^3.0.5"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1089.0",
+    "@aws-sdk/s3-request-presigner": "^3.1105.0",
+    "@fluentui/react-icons": "^2.0.274",
+    "@googlemaps/js-api-loader": "^2.1.1",
+    "@hookform/resolvers": "^3.10.0",
+    "@tailwindcss/postcss": "^4.2.1",
+    "@tanstack/react-query": "^5.66.0",
+    "axios": "^1.7.9",
+    "jwt-decode": "^4.0.0",
+    "mongodb": "^7.3.0",
+    "next": "^16.1.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.54.2",
+    "react-router-dom": "^7.1.5",
+    "react-toastify": "^10.0.6",
+    "tailwindcss": "^4.0.3",
+    "zod": "^3.24.1"
+  }
+}

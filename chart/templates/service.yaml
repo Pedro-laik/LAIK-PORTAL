@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-{{ .Values.application.name }}
+  labels:
+    app: {{ .Values.application.name }}
+    service: service-{{ .Values.application.name }}
+spec:
+  ports:
+    - port: {{ .Values.application.port }}
+      name: http-{{ .Values.application.name }}-svc
+      protocol: TCP
+  selector:
+    app: {{ .Values.application.name }}

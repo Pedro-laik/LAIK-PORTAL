@@ -1,0 +1,286 @@
+@import "tailwindcss";
+
+@source "../../**/*.{ts,tsx}";
+
+@theme {
+  --font-manrope: var(--font-manrope, "Manrope", sans-serif);
+  --font-kodchasan: var(--font-kodchasan, "Kodchasan", sans-serif);
+  /* token herdado do design-system Kenlo (removido): fundo neutro claro */
+  --color-neutral-10: #f5f5f7;
+}
+
+html {
+  font-family: var(--font-manrope, "Manrope", sans-serif);
+  background-color: var(--color-neutral-10);
+  letter-spacing: -0.4px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+/* Trava o arrasto lateral da PÁGINA no celular ("o site tá sambando; ao rolar
+   pro lado ele vai inteiro" — Ygor, 09/08/2026). Algum elemento passa da
+   largura da tela e o navegador libera scroll horizontal no documento todo.
+   Isto contém o sintoma para o site inteiro; os carrosséis internos seguem
+   rolando normalmente porque têm o próprio `overflow-x` num container filho.
+
+   `overflow-x: clip` em vez de `hidden`: `hidden` num ancestral quebra o
+   `position: sticky` dos filhos (header e barra de ações), `clip` não. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+html.dark {
+  color-scheme: dark;
+  background-color: #0f141b;
+}
+
+html.dark body {
+  background-color: #0f141b;
+  color: #f4f7fb;
+}
+
+/* [class*=...] (substring), não [class~=...] (palavra exata): classes com variante
+   (hover:bg-[#f2f2f2], sm:bg-[#f2f2f2] etc.) são UM token só com o prefixo grudado,
+   então "~=" nunca batia com elas — todo estado de hover do site ficava sem
+   dark mode (flash claro sobre fundo escuro). "*=" pega a cor em qualquer variante. */
+html.dark :where([class*="bg-white"]) {
+  background-color: rgb(22 28 36 / 0.96);
+}
+
+html.dark
+  :where(
+    [class*="bg-white/10"],
+    [class*="bg-white/30"],
+    [class*="bg-white/55"],
+    [class*="bg-white/60"],
+    [class*="bg-white/70"],
+    [class*="bg-white/80"],
+    [class*="bg-white/85"],
+    [class*="bg-white/90"],
+    [class*="bg-white/95"]
+  ) {
+  background-color: rgb(22 28 36 / 0.72);
+}
+
+html.dark
+  :where(
+    [class*="bg-[#fafafa]"],
+    [class*="bg-[#fafbfc]"],
+    [class*="bg-[#f5f5f5]"],
+    [class*="bg-[#f6f7f9]"],
+    [class*="bg-[#f7f7f7]"],
+    [class*="bg-[#f7f8fa]"],
+    [class*="bg-[#f7f9fc]"],
+    [class*="bg-[#f9f9f9]"],
+    [class*="bg-[#f7fcf8]"]
+  ) {
+  background-color: #111821;
+}
+
+html.dark
+  :where(
+    [class*="bg-[#f0f0f0]"],
+    [class*="bg-[#f2f2f2]"],
+    [class*="bg-[#e5e5e5]"],
+    [class*="bg-[#e6e6e6]"],
+    [class*="bg-[#e8e8e8]"],
+    [class*="bg-[#d8d8d8]"],
+    [class*="bg-[#f2f6fb]"],
+    [class*="bg-[#e0e0e0]"]
+  ) {
+  background-color: #222b36;
+}
+
+html.dark
+  :where(
+    [class*="bg-[#f0f7ff]"],
+    [class*="bg-[#e0efff]"],
+    [class*="bg-[#e3f0fd]"],
+    [class*="bg-[#e9f3fc]"],
+    [class*="bg-[#eaf4fd]"],
+    [class*="bg-[#eef4fb]"],
+    [class*="bg-[#f4f9fe]"],
+    [class*="bg-[#f7fafd]"],
+    [class*="bg-[#d9e6f5]"]
+  ) {
+  background-color: #142235;
+}
+
+html.dark
+  :where(
+    [class*="bg-[#dcf5e7]"],
+    [class*="bg-[#D6F5E6]"],
+    [class*="bg-[#d5edda]"],
+    [class*="bg-[#e0ede4]"],
+    [class*="bg-[#eaf5ed]"],
+    [class*="bg-[#fff3cd]"],
+    [class*="bg-[#FDEAE8]"],
+    [class*="bg-[#EAE3D4]"]
+  ) {
+  background-color: #1b2a24;
+}
+
+html.dark
+  :where(
+    [class*="text-black"],
+    [class*="text-gray-950"],
+    [class*="text-gray-900"],
+    [class*="text-gray-800"],
+    [class*="text-[#1a1a1a]"],
+    [class*="text-[#333]"],
+    [class*="text-[#3a3a3a]"],
+    [class*="text-[#444]"],
+    [class*="text-[#4a4a4a]"]
+  ) {
+  color: #f4f7fb;
+}
+
+html.dark
+  :where(
+    [class*="text-gray-700"],
+    [class*="text-gray-600"],
+    [class*="text-gray-500"],
+    [class*="text-[#595959]"],
+    [class*="text-[#1B3A6B]"],
+    [class*="text-[#5a5a5a]"],
+    [class*="text-[#666]"],
+    [class*="text-[#6a6a6a]"],
+    [class*="text-[#777]"],
+    [class*="text-[#808080]"],
+    [class*="text-[#888]"],
+    [class*="text-[#8a8a8a]"],
+    [class*="text-[#9a9a9a]"],
+    [class*="text-[#a0a0a0]"],
+    [class*="text-[#b0b0b0]"],
+    [class*="text-[#b8b8b8]"],
+    [class*="text-[#c0c0c0]"],
+    [class*="text-[#d8d8d8]"]
+  ) {
+  color: #b8c2cf;
+}
+
+html.dark
+  :where(
+    [class*="border-[#d8d8d8]"],
+    [class*="border-[#dcdcdc]"],
+    [class*="border-[#e3f0fd]"],
+    [class*="border-[#e8e8e8]"],
+    [class*="border-[#ececec]"],
+    [class*="border-[#f0f0f0]"],
+    [class*="border-[#f2f2f2]"],
+    [class*="border-[#f5f5f5]"],
+    [class*="border-[#cfe0f0]"],
+    [class*="border-[#bfe9d2]"],
+    [class*="border-[#f2e4b0]"],
+    [class*="border-[#e0ede4]"],
+    [class*="border-gray-100"]
+  ) {
+  border-color: #2f3a46;
+}
+
+/* Texto de badge/status: o fundo claro do pill já vira escuro pelas regras acima,
+   mas a cor saturada do texto (pensada pra ler sobre fundo claro) ficava do
+   mesmo jeito — quase invisível sobre o novo fundo escuro. Uma cor mais clara
+   por família (verde/azul/mostarda/coral) pra cada pill continuar legível. */
+html.dark :where([class*="text-[#1f9d57]"]) {
+  color: #4ade80; /* selo verde (Google ✓ / conectado ao banco) */
+}
+html.dark :where([class*="text-[#1f6fc0]"]) {
+  color: #7ab8f0; /* pill azul (destaque ativo / características) */
+}
+html.dark :where([class*="text-[#8a6d1a]"]) {
+  color: #e8c468; /* selo "modo demonstração" */
+}
+html.dark :where([class*="text-[#8B2818]"]) {
+  color: #f2a58f; /* selo "Muito visualizado" */
+}
+html.dark
+  :where(
+    [class*="text-[#c0392b]"],
+    [class*="text-[#d92d20]"],
+    [class*="text-[#d32f2f]"]
+  ) {
+  color: #ff8a80; /* mensagens de erro — vermelho escuro sumia em card escuro */
+}
+
+html.dark :where(input, textarea, select) {
+  color-scheme: dark;
+}
+
+html.dark :where(input, textarea, select)::placeholder {
+  color: #8793a1;
+}
+
+html.dark .theme-toggle {
+  border-color: #3a4654;
+  background-color: rgb(22 28 36 / 0.88);
+  color: #f4f7fb;
+}
+
+html.dark .theme-toggle:hover {
+  border-color: #298ee6;
+  background-color: #222b36;
+}
+
+html.dark .gallery-light-control {
+  color: #1a1a1a;
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+/* Troca de assistente (Gaby ↔ May): o avatar dá um "pop" ao mudar. */
+@keyframes avatar-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-10deg);
+  }
+  60% {
+    transform: scale(1.12) rotate(3deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+.animate-avatar-pop {
+  animation: avatar-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Logo no tema escuro (pedido Abyara 05/08/2026 — Ygor: "na versão dark, mudar
+   para o logo branco").
+
+   O <Logo variant="dark"> é a versão navy, feita pra fundo CLARO. No tema escuro
+   esse fundo vira escuro e a logo navy some. A troca é feita por CSS, e não pelo
+   hook useTheme(), de propósito: o tema só é conhecido no cliente, então decidir
+   por JS renderizaria a logo errada no servidor e daria erro de hidratação — o
+   mesmo React #418 que já existe nas fichas por causa das datas.
+
+   Aqui as duas imagens são renderizadas e o CSS mostra uma. `data-theme` é
+   escrito por ThemeContext.applyTheme() antes da hidratação. */
+[data-theme='dark'] .logo-fundo-claro {
+  display: none;
+}
+.logo-fundo-escuro {
+  display: none;
+}
+[data-theme='dark'] .logo-fundo-escuro {
+  display: block;
+}

@@ -1,0 +1,61 @@
+# Deploy do PORTAL LAIK (Cloud Run staging, projeto laik-staging).
+#
+# POR QUE ESTE ARQUIVO EXISTE:
+#   NEXT_PUBLIC_TENANT é build-time — o Next inlina o valor no bundle do client.
+#   Um `gcloud run deploy --source .` com Dockerfile NÃO passa build-args (e o
+#   `--set-build-env-vars` só vale pro caminho buildpacks, não pro Dockerfile),
+#   então o build cairia no default do `ARG` e o site subiria com o tenant
+#   errado — marca e assistente errados. Aqui o tenant vai como --build-arg.
+#
+# USO (uma linha só, PowerShell):
+#   gcloud.cmd builds submit --config cloudbuild.laik.yaml --region southamerica-east1 --project laik-staging --account eric-deployer@laik-staging.iam.gserviceaccount.com
+#
+# SEGREDOS DE RUNTIME entram DEPOIS, por merge (NUNCA --set-env-vars, que apaga
+# o que não for listado):
+#   gcloud.cmd run services update lya-portal-laik --region southamerica-east1 --project laik-staging --update-env-vars "SDR_SEARCH_URL=...,SDR_SEARCH_API_KEY=..."
+#
+# O site sobe mesmo sem os segredos (o gateway cai no Mock), então dá pra
+# validar o deploy antes de plugar as credenciais.
+
+substitutions:
+  _REGION: southamerica-east1
+  _IMAGE: southamerica-east1-docker.pkg.dev/laik-staging/cloud-run-source-deploy/lya-portal-laik:latest
+
+steps:
+  # 1) Build com o tenant baqueado no bundle.
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - NEXT_PUBLIC_TENANT=laik
+      - -t
+      - ${_IMAGE}
+      - .
+  # 2) Push pra Artifact Registry.
+  - name: gcr.io/cloud-builders/docker
+    args: [push, '${_IMAGE}']
+  # 3) Deploy no Cloud Run. Recursos menores que os do portal Abyara: este é
+  #    ambiente de staging/demo, sem tráfego real — min-instances=0 deixa
+  #    escalar a zero e não queimar instância parada.
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - lya-portal-laik
+      - --image=${_IMAGE}
+      - --region=${_REGION}
+      - --allow-unauthenticated
+      - --cpu=2
+      - --memory=1Gi
+      - --min-instances=0
+      - --max-instances=4
+      - --concurrency=60
+      - --cpu-boost
+
+images:
+  - ${_IMAGE}
+
+# ROLLBACK (a revisão anterior continua no Cloud Run):
+#   gcloud run revisions list --service lya-portal-laik --region southamerica-east1 --project laik-staging
+#   gcloud run services update-traffic lya-portal-laik --to-revisions <REVISAO>=100 --region southamerica-east1 --project laik-staging

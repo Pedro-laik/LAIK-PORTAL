@@ -1,0 +1,157 @@
+# Contexto — Portal Laik (white-label)
+
+Documento pra quem (pessoa ou agente) chega neste repo sem histórico. O operacional
+do dia a dia está em [`../AGENTS.md`](../AGENTS.md) — aqui fica o **porquê**, o que
+foi decidido, o que mudou em relação ao original e o que está pendente.
+Criado em **24/08/2026**.
+
+---
+
+## 1. O desenho, em uma frase
+
+Este repo é uma **cópia genérica** do portal imobiliário da Abyara, remarcada como
+**Laik**: mesma engenharia, mesma base de imóveis, marca e assistente próprias.
+
+Não é um fork que vai divergir por conta própria — é o **produto** apresentado sem o
+nome do cliente em cima. Serve pra mostrar/vender o portal como solução da Laik.
+
+## 2. De onde ele veio
+
+Origem: `c:\Users\pegom\OneDrive\Desktop\new-lya-portal` (GitLab
+`PedroLaikNormal/lya-portal-teste`), o repo Next.js 16 que serve **dois** sites em
+produção — Abyara Lançamentos (`abyara.com.br`, assistente Gaby) e Abyara Prontos
+(`prontos.abyara.com.br`, assistente May). Lá o que troca entre os sites é a env
+`NEXT_PUBLIC_TENANT`.
+
+A cópia foi feita com `git archive HEAD` — **só arquivo rastreado**, o que garante
+que nenhum `.env` local veio junto (o único env versionado é o `.env.example`).
+
+## 3. As duas decisões de produto
+
+Ambas foram escolha do Pedro, não default técnico:
+
+**a) O catálogo é o da Abyara, via SDR de lançamentos.**
+O portal Laik lê os mesmos empreendimentos que o `abyara.com.br`, pelo serviço
+`sdr-laik` (`SDR_SEARCH_URL` + `SDR_SEARCH_API_KEY`). Por isso a home tem as 4 abas
+de estágio de obra — Breve Lançamento / Lançamentos / Em obras / Prontos.
+
+A alternativa avaliada era ler o catálogo Prontos direto do Mongo
+(`catalogo_imoveis_prontos`, ~565 imóveis, abas Venda/Locação). Foi descartada: o
+lado de lançamentos mostra mais do produto (tipologias, plantas, curadoria).
+
+Consequência prática: **sem `SDR_SEARCH_URL`/`SDR_SEARCH_API_KEY` no runtime, o
+gateway cai no `MockPropertyGateway`** e o site sobe com imóveis fake. Não é erro,
+é o fail-open do `makePropertyGateway()`.
+
+**b) Zero institucional de cliente.**
+`/30-anos` e `/lojas` devolvem 404 no tenant laik, o `/sobre` tem texto próprio e o
+hero perdeu a headline "Abyara: mais que imóveis". A Laik não tem 30 anos de
+história imobiliária nem loja física — herdar isso seria publicar afirmação falsa.
+
+## 4. A assistente: Lya
+
+O nome não foi inventado agora — **"Lya" já é o nome da IA na plataforma**:
+`LyaApiChatService`, `LyaChatPanel`, a rota `/lya`, e o avatar `/lya-avatar.svg` já
+estavam no repo de origem. O que faltava era ela existir como *assistente
+selecionável*. Agora existe: `AssistantKey = 'lya' | 'gaby' | 'may'`.
+
+**Por que isso não exigiu mexer em backend nenhum:** o BFF `/api/chat` usa a chave do
+assistente só pra escolher **qual SDR chamar** (`sdr-prontos` para `may`, `sdr-laik`
+para o resto) e **não repassa o nome** pro upstream. A identidade — nome e avatar —
+é 100% do frontend. A Lya conversa pelo mesmo `sdr-laik` que atende a Gaby.
+
+## 5. O que mudou no código (e por quê)
+
+O repo de origem tinha as diferenças entre marcas espalhadas como
+`tenant === 'prontos' ? <prontos> : <abyara>`. O problema desse formato: **o "else"
+é a Abyara**, então qualquer tenant novo herdava o institucional dela em silêncio.
+As mudanças abaixo trocam esse padrão por declaração no registry.
+
+| Onde | O que mudou |
+|---|---|
+| `domain/models/chat.ts` | `AssistantKey` ganhou `'lya'` |
+| `presentation/config/assistant.ts` | identidade da Lya + guard `isAssistantKey()` |
+| `app/api/chat/route.ts` | nome do assistente sai de `assistantIdentity()`, não de ternário |
+| `infra/config/tenant.ts` | `DEFAULT_TENANT = 'laik'`; tenant `laik` real; novo bloco `institutional` nos 4 tenants |
+| `main/factories/.../makePropertyGateway.ts` | `laik` usa o mesmo gateway do `abyara` |
+| `pages/home/.../HeroSection.tsx` | imagem, headline e subheadline vêm do tenant |
+| `components/Footer/Footer.tsx` | colunas por tenant; sem "30 anos"/"lojas" quando o tenant não tem |
+| `components/Navbar/MobileMenu.tsx` | link "30 anos" gateado (apontava pra rota 404) |
+| `pages/sobre/SobrePage.tsx` | corpo institucional virou campo (`bodyParagraphs`); `LAIK_CONTENT`; stats vazio esconde a seção |
+| `app/30-anos`, `app/lojas` | `notFound()` quando o tenant não declara a página |
+| `app/privacidade/page.tsx` | aviso da Abyara só pros tenants dela; laik recebe aviso "pendente" |
+| `app/manifest.ts` | nome/descrição/cor vinham fixos "Abyara"; agora saem do branding |
+| 4 componentes de chat | união inline `gaby \| may` trocada por `AssistantKey` |
+
+Removidos: `cloudbuild.abyara.yaml`, `cloudbuild.prontos.yaml`,
+`cloudbuild.ingest.yaml`, `Dockerfile.ingest`. Rodar qualquer um deles daqui
+deployaria este código por cima da produção da Abyara.
+
+Adicionado: `cloudbuild.laik.yaml`, `.gitattributes` (LF).
+
+## 6. Infra
+
+- **GCP** projeto `laik-staging` (nº 324285354612), região `southamerica-east1`.
+- **Cloud Run** alvo: `lya-portal-laik`. 2 CPU, 1Gi, **min 0** / max 4, concorrência 60.
+  `min-instances=0` de propósito: é staging/demo, não precisa instância parada.
+- **Credenciais**: as mesmas do portal Prontos em produção, lidas do próprio Cloud
+  Run (`gcloud run services describe lya-portal-prontos`). Não estão neste repo e
+  **não devem entrar nele** — entram no serviço via `--update-env-vars`.
+- **Mongo Atlas** — DB `ABY-SITE`, o mesmo dos sites da Abyara. O laik grava em
+  chaves próprias (`home_featured_laik`, `home_banner_laik`), então não colide.
+- **Cloudflare R2** — bucket `abyara-site`, compartilhado.
+- **GitHub** `Pedro-laik/LAIK-PORTAL`.
+
+## 7. Pendências reais em 24/08/2026
+
+**Deploy não executado**
+O build para o Cloud Run **não chegou a rodar** — foi bloqueado pela política de
+permissão da sessão. O `cloudbuild.laik.yaml` está pronto e o comando está no
+`AGENTS.md`. Enquanto não rodar, **não existe URL de staging** deste portal.
+
+**Envs de runtime não aplicadas**
+Depois do primeiro deploy, o serviço precisa receber as variáveis (merge, nunca
+`--set-env-vars`). Sem `SDR_SEARCH_URL`/`SDR_SEARCH_API_KEY` o catálogo é mock.
+
+**Jurídico — bloqueio de lançamento público**
+- `/privacidade` do laik é um aviso **provisório**. Falta razão social do
+  controlador, CNPJ, canal do Encarregado (DPO) e base legal por tratamento.
+- **CRECI ausente.** Quem anuncia intermediação imobiliária é obrigado a exibir o
+  número no rodapé (Lei 6.530/78, art. 4º). `branding.creci` do laik está vazio.
+- Enquanto os dois pontos acima não fecharem, este portal é **ambiente de
+  demonstração**, não site aberto ao público em domínio próprio.
+
+**Home nasce vazia de conteúdo curado**
+Carrossel de destaques e banner usam chaves `*_laik`, que não existem no Mongo
+ainda. Alguém precisa curar no `/painel`, ou copiar os docs da Abyara pras chaves
+do laik (é aditivo e reversível, mas é escrita em banco compartilhado — combinar antes).
+
+**Marca**
+- `primaryColor: '#298EE6'` do laik veio do tenant `kenlo` legado e **nunca foi
+  confirmado** com quem cuida da marca.
+- Não há arquivo de logo: o `Logo.tsx` cai no wordmark textual "Laik".
+- `phone` e `whatsapp` do laik estão vazios — o rodapé some com o que não existe.
+
+**Herdado do original, ainda de pé**
+- `next.config.ts` mantém redirects de rotas legadas do site antigo da Abyara. São
+  inofensivos aqui (só disparam em paths que este portal não usa), mas são ruído.
+- O painel (`/painel`) é o `AdminPanel` de empreendimentos, o mesmo do Abyara.
+  A whitelist de telefone em `admins.ts` também veio junto — são números de
+  gente da Abyara. Revisar antes de qualquer uso real.
+
+## 8. Lições que valem repetir
+
+- **Meça, não deduza.** A home é renderizada no cliente: `curl` devolve um shell de
+  15KB sem `<h1>`, o que parece página quebrada. Só o Playwright mostrou o texto
+  real ("O imóvel certo, com quem entende de imóvel."). Um `curl` teria gerado a
+  conclusão errada.
+- **Um 200 pode ser um 404.** `/30-anos` e `/lojas` renderizam "Página não
+  encontrada" mas respondem HTTP 200, porque foram pré-renderizados no build. Pro
+  usuário está certo; pra SEO é soft-404. Não estão no sitemap, então o impacto é
+  baixo — mas o número no `curl` mentiu sobre o comportamento.
+- **Cópia entre repos traz o fim de linha junto.** `git archive` extraído no Windows
+  virou CRLF e o lint saltou de 501 pra 532 erros em arquivos intocados. O
+  `.gitattributes` fecha isso.
+- **O "else" de um ternário é uma decisão.** Todo `tenant === X ? a : b` neste
+  código escondia "e todo o resto é Abyara". Foi a raiz de quase todo vazamento de
+  marca que este trabalho teve que caçar.

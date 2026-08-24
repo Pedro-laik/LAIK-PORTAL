@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.application.name }}-deployment
+  labels:
+    app: {{ .Values.application.name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.application.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.application.name }}
+        version: "{{ .Values.application.version }}"
+    spec:
+      containers:
+      - name: {{ .Values.application.name }}
+        image: {{ .Values.application.image }}
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            cpu: 310m
+            memory: 400Mi
+          requests:
+            cpu: 155m
+            memory: 300Mi
+        ports:
+        - name: liveness-port
+          containerPort: {{ .Values.application.port }}
+        env:
+        {{- include "helpers.list-env-variables" . | indent 8 }}

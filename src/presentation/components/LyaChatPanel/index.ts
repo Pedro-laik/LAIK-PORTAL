@@ -1,0 +1,1 @@
+export { LyaChatPanel } from './LyaChatPanel'

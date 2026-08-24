@@ -1,0 +1,31 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: vs-{{ .Values.application.name }}
+spec:
+  hosts:
+    - {{ .Values.application.hostBalancerIstio }}
+  gateways:
+    - {{ .Values.application.name }}-gateway
+  http:
+    - match:
+        - uri:
+            prefix: ''
+      route:
+        - destination:
+            host: service-{{ .Values.application.name }}
+            port:
+              number: {{ .Values.application.port }}
+      corsPolicy:
+        allowOrigins:
+          - exact: '*'
+        allowMethods:
+          - GET
+          - POST
+          - PATCH
+          - PUT
+          - DELETE
+          - OPTIONS
+        allowCredentials: false
+        allowHeaders:
+          - '*'

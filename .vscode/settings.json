@@ -1,0 +1,10 @@
+{
+  "cSpell.language": "en,pt-BR,en-GB",
+  "[javascript][javascriptreact][typescript][typescriptreact][json]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.codeActionsOnSave": {
+      "quickfix.biome": "explicit",
+    },
+  }
+}

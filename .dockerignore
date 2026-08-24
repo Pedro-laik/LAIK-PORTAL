@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+npm-debug.log*
+Dockerfile
+.dockerignore
+docs
+README.md
+.vscode
+.husky
+chart
+cypress
+**/*.test.*
+**/*.spec.*
