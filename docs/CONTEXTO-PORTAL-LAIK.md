@@ -48,17 +48,23 @@ gateway cai no `MockPropertyGateway`** e o site sobe com imóveis fake. Não é 
 hero perdeu a headline "Abyara: mais que imóveis". A Laik não tem 30 anos de
 história imobiliária nem loja física — herdar isso seria publicar afirmação falsa.
 
-## 4. A assistente: Lya
+## 4. A assistente: Laik
 
-O nome não foi inventado agora — **"Lya" já é o nome da IA na plataforma**:
-`LyaApiChatService`, `LyaChatPanel`, a rota `/lya`, e o avatar `/lya-avatar.svg` já
-estavam no repo de origem. O que faltava era ela existir como *assistente
-selecionável*. Agora existe: `AssistantKey = 'lya' | 'gaby' | 'may'`.
+A assistente do portal chama **Laik**, o mesmo nome da marca — como Alexa na Amazon.
+Chave `'laik'` em `AssistantKey`, avatar `/laik-avatar.svg`.
 
-**Por que isso não exigiu mexer em backend nenhum:** o BFF `/api/chat` usa a chave do
-assistente só pra escolher **qual SDR chamar** (`sdr-prontos` para `may`, `sdr-laik`
-para o resto) e **não repassa o nome** pro upstream. A identidade — nome e avatar —
-é 100% do frontend. A Lya conversa pelo mesmo `sdr-laik` que atende a Gaby.
+> Registro de um erro meu, pra não repetir: na primeira versão eu batizei a
+> assistente de **"Lya"**, porque a plataforma já usava esse nome internamente
+> (`LyaApiChatService`, `LyaChatPanel`, a rota `/lya`, o avatar `lya-avatar.svg`).
+> Era leitura errada do pedido — "IA da Laik" significava **Laik**. Corrigido:
+> identidade, avatar, rota (`/lya` → `/laik`), textos de SEO e o `/sobre`.
+> Os nomes de arquivo/classe `Lya*` ficaram: são internos, herdados do repo de
+> origem, e não aparecem em tela nenhuma.
+
+**Por que a troca não exigiu mexer em backend nenhum:** o BFF `/api/chat` usa a chave
+do assistente só pra escolher **qual SDR chamar** (`sdr-prontos` para `may`,
+`sdr-laik` para o resto) e **não repassa o nome** pro upstream. A identidade — nome e
+avatar — é 100% do frontend. A Laik conversa pelo mesmo `sdr-laik` que atende a Gaby.
 
 ## 5. O que mudou no código (e por quê)
 
@@ -69,8 +75,8 @@ As mudanças abaixo trocam esse padrão por declaração no registry.
 
 | Onde | O que mudou |
 |---|---|
-| `domain/models/chat.ts` | `AssistantKey` ganhou `'lya'` |
-| `presentation/config/assistant.ts` | identidade da Lya + guard `isAssistantKey()` |
+| `domain/models/chat.ts` | `AssistantKey` ganhou `'laik'` |
+| `presentation/config/assistant.ts` | identidade da Laik + guard `isAssistantKey()` |
 | `app/api/chat/route.ts` | nome do assistente sai de `assistantIdentity()`, não de ternário |
 | `infra/config/tenant.ts` | `DEFAULT_TENANT = 'laik'`; tenant `laik` real; novo bloco `institutional` nos 4 tenants |
 | `main/factories/.../makePropertyGateway.ts` | `laik` usa o mesmo gateway do `abyara` |
@@ -104,14 +110,29 @@ Adicionado: `cloudbuild.laik.yaml`, `.gitattributes` (LF).
 
 ## 7. Pendências reais em 24/08/2026
 
-**Deploy não executado**
-O build para o Cloud Run **não chegou a rodar** — foi bloqueado pela política de
-permissão da sessão. O `cloudbuild.laik.yaml` está pronto e o comando está no
-`AGENTS.md`. Enquanto não rodar, **não existe URL de staging** deste portal.
+**Deploy FEITO — está no ar**
+`https://lya-portal-laik-6gzmgjrcta-rj.a.run.app` (build `ca05cab3`, `STATUS: SUCCESS`).
+A assinatura no log é `source/*.tgz`, o que confirma o caminho `builds submit`.
 
-**Envs de runtime não aplicadas**
-Depois do primeiro deploy, o serviço precisa receber as variáveis (merge, nunca
-`--set-env-vars`). Sem `SDR_SEARCH_URL`/`SDR_SEARCH_API_KEY` o catálogo é mock.
+**Envs de runtime AINDA NÃO aplicadas — o catálogo no ar é MOCK**
+O serviço subiu com zero variáveis, então `makePropertyGateway()` cai no
+`MockPropertyGateway`: os ~25 imóveis que aparecem são falsos. Copiar do
+`lya-portal-prontos` (merge, nunca `--set-env-vars`) estes nomes: `SDR_SEARCH_URL`,
+`SDR_SEARCH_API_KEY`, `MONGODB_URI`, `GOOGLE_MAPS_JS_KEY`, `GOOGLE_MAPS_SERVER_KEY`,
+`WHATSAPP_360DIALOG_TOKEN`, `WHATSAPP_OTP_TEMPLATE`, `WHATSAPP_OTP_LANG`, `R2_*`.
+
+⚠️ **NÃO copie `PAINEL_SENHA`.** A coleção `empreendimentos_site` **não é escopada
+por tenant**: o route `/api/painel/empreendimentos-site` cria, edita e APAGA direto
+na coleção de produção da Abyara, autenticado só por essa senha. Com ela no serviço
+de demo, quem tiver a URL e a senha apaga empreendimento do site da Abyara. Sem ela,
+os routes do painel devolvem 503 e o site público funciona inteiro. Pra ter painel
+aqui, escopar `empreendimentos_site` por tenant primeiro.
+
+**Google Maps quebrado na URL nova**
+A key `a1f1da11-fe6e-4be5-aad0-f48e7da376e3` é restrita por referrer e a URL do
+`lya-portal-laik` não está na lista — o mapa mostra o overlay "Ops! Algo deu errado"
+do Google. A flag substitui a lista inteira (repetir todos os valores) e **só a conta
+humana** consegue editar; a `eric-deployer` não tem permissão.
 
 **Jurídico — bloqueio de lançamento público**
 - `/privacidade` do laik é um aviso **provisório**. Falta razão social do

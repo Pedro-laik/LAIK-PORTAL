@@ -7,6 +7,7 @@ import {
   OrganizationJsonLd,
   SearchResultsJsonLd,
 } from '@/presentation/components/seo/JsonLd'
+import { defaultAssistantIdentity } from '@/presentation/config/assistant'
 import type { Metadata, Viewport } from 'next'
 import { Kodchasan, Krona_One, Manrope } from 'next/font/google'
 import { Providers } from './providers'
@@ -14,6 +15,9 @@ import { Providers } from './providers'
 import '@/presentation/styles/globals.css'
 
 const { branding, siteUrl } = getTenantConfig()
+// Nome do assistente do tenant ativo. As descricoes de SEO tinham o nome fixo,
+// entao todo tenant anunciava o assistente de outro.
+const assistantName = defaultAssistantIdentity().name
 
 // Fontes otimizadas via next/font — elimina render-blocking CSS externo
 // font-display: swap automatico, self-hosted, zero CLS
@@ -47,8 +51,7 @@ export const metadata: Metadata = {
     default: `${branding.name} - Imóveis para Comprar e Alugar | Portal Imobiliário`,
     template: `%s | ${branding.name}`,
   },
-  description:
-    'Encontre o imóvel ideal para comprar ou alugar em São Paulo e região. Apartamentos, casas e terrenos com busca inteligente, assistente virtual Lya e atendimento personalizado.',
+  description: `Encontre o imóvel ideal para comprar ou alugar em São Paulo e região. Apartamentos, casas e terrenos com busca inteligente, assistente virtual ${assistantName} e atendimento personalizado.`,
   keywords: [
     'imóveis',
     'comprar imóvel',
@@ -81,15 +84,13 @@ export const metadata: Metadata = {
     locale: 'pt_BR',
     siteName: branding.name,
     title: `${branding.name} - Imóveis para Comprar e Alugar`,
-    description:
-      'Encontre o imóvel ideal para comprar ou alugar com busca inteligente e assistente virtual Lya.',
+    description: `Encontre o imóvel ideal para comprar ou alugar com busca inteligente e assistente virtual ${assistantName}.`,
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
     title: `${branding.name} - Portal Imobiliário`,
-    description:
-      'Encontre o imóvel ideal para comprar ou alugar com busca inteligente e assistente virtual Lya.',
+    description: `Encontre o imóvel ideal para comprar ou alugar com busca inteligente e assistente virtual ${assistantName}.`,
   },
   robots: {
     index: true,

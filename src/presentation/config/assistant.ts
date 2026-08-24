@@ -14,7 +14,7 @@ export interface AssistantIdentity {
 // Fonte ÚNICA da identidade de cada assistente (nome + avatar). Antes esse mapa
 // estava duplicado em ~6 componentes ('may' ? '/mai.png' : '/gaby-avatar.png').
 const IDENTITIES: Record<AssistantKey, AssistantIdentity> = {
-  lya: { key: 'lya', name: 'Lya', avatarSrc: '/lya-avatar.svg' },
+  laik: { key: 'laik', name: 'Laik', avatarSrc: '/laik-avatar.svg' },
   gaby: { key: 'gaby', name: 'Gaby', avatarSrc: '/gaby-avatar.png' },
   may: { key: 'may', name: 'May', avatarSrc: '/mai.png' },
 }
@@ -30,14 +30,14 @@ export function assistantIdentity(key: AssistantKey): AssistantIdentity {
  * Existe porque o evento `assistant-change` chega do DOM como `unknown` e os
  * componentes validavam com `a !== 'gaby' && a !== 'may'` — um literal duplicado
  * que silenciosamente rejeitava qualquer assistente novo (foi o que aconteceu
- * quando a Lya entrou). Valida contra o MAPA, então nasce certo pra próxima.
+ * quando a Laik entrou). Valida contra o MAPA, então nasce certo pra próxima.
  */
 export function isAssistantKey(value: unknown): value is AssistantKey {
   return typeof value === 'string' && value in IDENTITIES
 }
 
 /**
- * Assistente PADRÃO do tenant ativo: 'lya' no portal Laik, 'may' no Prontos,
+ * Assistente PADRÃO do tenant ativo: 'laik' no portal Laik, 'may' no Prontos,
  * 'gaby' no Abyara/lançamentos.
  *
  * Client-safe: `getTenantConfig()` resolve por `NEXT_PUBLIC_TENANT`, que o Next

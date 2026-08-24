@@ -8,7 +8,7 @@
 ## O que é
 
 Um portal imobiliário completo em **Next.js 16**: busca por perfil, página de imóvel,
-favoritos e visitas, login por OTP no WhatsApp, chat com a assistente de IA (**Lya**)
+favoritos e visitas, login por OTP no WhatsApp, chat com a assistente de IA (**Laik**)
 e um painel administrativo próprio pra curar catálogo, fotos, banners e destaques.
 
 É a versão **genérica** (marca Laik) do portal que roda em produção para a Abyara.

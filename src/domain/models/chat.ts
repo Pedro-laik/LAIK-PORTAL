@@ -2,11 +2,11 @@ export type ChatMessageRole = 'user' | 'assistant'
 
 /**
  * Assistente de chat.
- * - 'lya'  = IA da Laik (padrão do portal Laik; roteia pro SDR de lançamentos)
+ * - 'laik' = a IA do portal Laik, chamada "Laik" (roteia pro SDR de lançamentos)
  * - 'gaby' = assistente do tenant Abyara / lançamentos
  * - 'may'  = assistente de imóveis prontos (SDR próprio)
  */
-export type AssistantKey = 'lya' | 'gaby' | 'may'
+export type AssistantKey = 'laik' | 'gaby' | 'may'
 
 export interface IChatMessage {
   id: string

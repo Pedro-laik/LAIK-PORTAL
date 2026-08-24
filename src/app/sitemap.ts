@@ -1,5 +1,5 @@
-import type { MetadataRoute } from 'next'
 import { MOCK_PROPERTIES } from '@/infra/mocks'
+import type { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.kenlo.com.br'
@@ -38,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/lya`,
+      url: `${baseUrl}/laik`,
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.6,
@@ -46,12 +46,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ]
 
   // Paginas dinamicas de imoveis
-  const propertyPages: MetadataRoute.Sitemap = MOCK_PROPERTIES.map((property) => ({
-    url: `${baseUrl}/imovel/${property.id}`,
-    lastModified: now,
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }))
+  const propertyPages: MetadataRoute.Sitemap = MOCK_PROPERTIES.map(
+    (property) => ({
+      url: `${baseUrl}/imovel/${property.id}`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    }),
+  )
 
   return [...staticPages, ...propertyPages]
 }

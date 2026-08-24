@@ -170,7 +170,7 @@ const LAIK_CONTENT: SobreContent = {
     'Um portal de imóveis com busca por perfil, atendimento assistido por IA e acompanhamento até a visita.',
   bodyParagraphs: [
     'O portal reúne o catálogo de imóveis em um só lugar e organiza a busca pelo que a pessoa realmente procura: região, tipo, metragem, dormitórios e faixa de preço. Em vez de uma lista longa para filtrar à mão, a proposta é chegar rápido a um conjunto pequeno de opções que fazem sentido.',
-    'O atendimento começa pela Lya, a assistente de IA do portal. Ela entende a busca em linguagem natural, sugere imóveis do catálogo e responde dúvidas sobre localização e características. Quando a conversa amadurece e vira intenção real de negócio, ela passa o contato para uma pessoa do time comercial — a IA qualifica, o humano fecha.',
+    'O atendimento começa pela Laik, a assistente de IA do portal. Ela entende a busca em linguagem natural, sugere imóveis do catálogo e responde dúvidas sobre localização e características. Quando a conversa amadurece e vira intenção real de negócio, ela passa o contato para uma pessoa do time comercial — a IA qualifica, o humano fecha.',
     'A base de imóveis e o conteúdo das páginas são administrados por um painel próprio, com cadastro, fotos, vídeo e curadoria dos destaques. É o mesmo portal que já roda em produção para clientes, servido a partir de uma única base de código.',
   ],
   stats: [],
@@ -181,7 +181,7 @@ const LAIK_CONTENT: SobreContent = {
     },
     {
       title: 'Atendimento com IA',
-      text: 'A Lya conversa em linguagem natural, indica imóveis do catálogo e passa para o time comercial quando vira negócio.',
+      text: 'A Laik conversa em linguagem natural, indica imóveis do catálogo e passa para o time comercial quando vira negócio.',
     },
     {
       title: 'Painel próprio',
@@ -196,7 +196,7 @@ const LAIK_CONTENT: SobreContent = {
     },
     {
       year: 'Conversa',
-      text: 'A Lya entende o que você procura, sugere opções do catálogo e responde suas dúvidas.',
+      text: 'A Laik entende o que você procura, sugere opções do catálogo e responde suas dúvidas.',
     },
     {
       year: 'Visita',
@@ -205,7 +205,7 @@ const LAIK_CONTENT: SobreContent = {
   ],
   ctaTitle: 'Vamos encontrar seu imóvel?',
   ctaText:
-    'Veja os imóveis disponíveis ou converse com a Lya para receber sugestões.',
+    'Veja os imóveis disponíveis ou converse com a Laik para receber sugestões.',
   ctaHref: '/busca',
   ctaLabel: 'Buscar imóveis',
 }

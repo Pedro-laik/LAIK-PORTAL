@@ -12,7 +12,7 @@ import { type NextRequest, NextResponse } from 'next/server'
  * real em modo `web` (sem Sigavi/descarte/handoff).
  *
  * O nome do assistente NÃO vai pro upstream: o SDR é escolhido pela URL. Ou
- * seja, a identidade (Lya/Gaby/May) é só nossa, de exibição.
+ * seja, a identidade (Laik/Gaby/May) é só nossa, de exibição.
  */
 export async function POST(request: NextRequest) {
   let body: ILyaChatRequest
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   const sessionId = body.sessionId || `web-${crypto.randomUUID()}`
 
   // Qual SDR atende: 'may' (imóveis PRONTOS → sdr-prontos) vs. o resto
-  // ('lya' no portal Laik, 'gaby' no Abyara → sdr-laik, a busca de lançamentos).
+  // ('laik' no portal Laik, 'gaby' no Abyara → sdr-laik, a busca de lançamentos).
   // A aba Prontos do site manda assistant:'may'.
   const isMay = body.assistant === 'may'
   const assistantName = assistantIdentity(

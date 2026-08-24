@@ -167,7 +167,7 @@ const tenantConfigs: Record<Tenant, TenantConfig> = {
     agencyId: process.env.ABYARA_AGENCY_ID || '',
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.laik.com.br',
     leadSource: 'portal-laik',
-    defaultAssistant: 'lya',
+    defaultAssistant: 'laik',
     branding: {
       name: 'Laik',
       legalName: 'Laik',

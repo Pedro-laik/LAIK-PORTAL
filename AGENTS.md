@@ -13,7 +13,7 @@ Detalhe técnico das camadas: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Se
 **Uma cópia genérica (white-label) do portal imobiliário**, marcada como **Laik**.
 O código veio do repo `new-lya-portal`, que serve os dois sites da Abyara.
 
-Aqui o tenant padrão é `laik`: marca Laik, assistente **Lya**. Os **imóveis são os
+Aqui o tenant padrão é `laik`: marca Laik, assistente **Laik**. Os **imóveis são os
 da Abyara** — o portal lê o mesmo catálogo de lançamentos, pelo mesmo SDR. Ou seja:
 **dados de cliente, marca e IA da Laik.** Foi decisão de produto, não acidente.
 
@@ -21,7 +21,7 @@ da Abyara** — o portal lê o mesmo catálogo de lançamentos, pelo mesmo SDR. 
 |---|---|
 | tenant | `laik` (é o `DEFAULT_TENANT`) |
 | serviço Cloud Run | `lya-portal-laik` (staging) |
-| assistente | **Lya** (`/lya-avatar.svg`) |
+| assistente | **Laik** (`/laik-avatar.svg`) |
 | catálogo | lançamentos da Abyara, via `sdr-laik` |
 | abas da home | Breve Lançamento / Lançamentos / Em obras / Prontos |
 | institucional | **nenhum** — sem `/30-anos`, sem `/lojas` |
@@ -78,10 +78,11 @@ gcloud.cmd builds submit --config cloudbuild.laik.yaml --region southamerica-eas
    um deploy que falhou parece ter dado certo. Redirecione pra arquivo e teste `$?`.
 4. **A identidade do assistente é só nossa.** O BFF `/api/chat` escolhe o SDR pela
    **URL**, e **não manda** o nome do assistente pro upstream. Por isso deu pra
-   criar a Lya sem tocar em serviço nenhum: ela roteia pro mesmo `sdr-laik` da Gaby.
+   criar a assistente Laik sem tocar em serviço nenhum: ela roteia pro mesmo
+   `sdr-laik` da Gaby.
 5. **`AssistantKey` é a fonte única — não recrie a união inline.** O código de
-   origem tinha a união `gaby | may` copiada em 4 arquivos, e a Lya simplesmente não
-   existia neles. Use `AssistantKey`, `assistantIdentity()` e `isAssistantKey()`.
+   origem tinha a união `gaby | may` copiada em 4 arquivos, e a assistente Laik
+   simplesmente não existia neles. Use `AssistantKey`, `assistantIdentity()` e `isAssistantKey()`.
    Nunca remapeie nome/avatar de assistente com ternário dentro de componente.
 6. **Conteúdo institucional é do CLIENTE, e mora em `institutional` no tenant.**
    Hero (imagem/headline/subheadline), `/30-anos`, `/lojas` e o corpo do `/sobre`
