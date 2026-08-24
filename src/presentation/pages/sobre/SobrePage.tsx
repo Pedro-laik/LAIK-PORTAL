@@ -291,8 +291,8 @@ export function SobrePage() {
           <div className="relative pl-8 border-l-2 border-[#f2f2f2] flex flex-col gap-10">
             {content.steps.map((item) => (
               <div key={item.year} className="relative">
-                <span className="absolute -left-[2.65rem] top-1 w-5 h-5 rounded-full bg-[#1B3A6B] border-4 border-white" />
-                <p className="font-manrope text-xs font-bold uppercase tracking-widest text-[#1B3A6B] mb-1">
+                <span className="absolute -left-[2.65rem] top-1 w-5 h-5 rounded-full bg-[var(--marca)] border-4 border-white" />
+                <p className="font-manrope text-xs font-bold uppercase tracking-widest text-[var(--marca)] mb-1">
                   {item.year}
                 </p>
                 <p className="font-manrope text-base text-[#595959]">
@@ -305,7 +305,7 @@ export function SobrePage() {
 
         {/* CTA */}
         <section className="py-16 border-t border-[#f2f2f2]">
-          <div className="rounded-2xl bg-[#1B3A6B] px-8 py-12 text-center lg:text-left flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div className="rounded-2xl bg-[var(--marca)] px-8 py-12 text-center lg:text-left flex flex-col lg:flex-row items-center justify-between gap-6">
             <div>
               <h3 className="font-manrope text-2xl font-bold text-white mb-2">
                 {content.ctaTitle}
@@ -316,7 +316,7 @@ export function SobrePage() {
             </div>
             <Link
               href={content.ctaHref}
-              className="flex-shrink-0 px-8 py-4 bg-white text-[#1B3A6B] font-manrope font-bold text-base rounded-2xl hover:bg-white/90 transition-colors"
+              className="flex-shrink-0 px-8 py-4 bg-white text-[var(--marca)] font-manrope font-bold text-base rounded-2xl hover:bg-white/90 transition-colors"
             >
               {content.ctaLabel}
             </Link>

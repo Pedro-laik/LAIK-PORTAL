@@ -45,6 +45,26 @@ const kronaOne = Krona_One({
   preload: false,
 })
 
+/**
+ * Variáveis CSS da marca, para o Tailwind poder usar a cor do TENANT em valor
+ * arbitrário (`text-[var(--marca)]`).
+ *
+ * Existe porque o navy da Abyara (#1B3A6B) estava escrito à mão em ~20 lugares
+ * — a página de contato inteira, um marcador do /sobre. Qualquer outra marca
+ * herdava a cor do cliente. Aqui a cor entra uma vez, no elemento raiz.
+ */
+function variaveisDaMarca(hex: string): Record<string, string> {
+  const n = Number.parseInt(hex.replace('#', ''), 16)
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  // Escurece ~18% para o estado :hover dos botões cheios.
+  const esc = (v: number) => Math.round(v * 0.82)
+  return {
+    '--marca': hex,
+    '--marca-10': `rgba(${r}, ${g}, ${b}, 0.1)`,
+    '--marca-escura': `rgb(${esc(r)}, ${esc(g)}, ${esc(b)})`,
+  }
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -138,6 +158,7 @@ export default function RootLayout({
       lang="pt-BR"
       suppressHydrationWarning
       className={`${manrope.variable} ${kodchasan.variable} ${kronaOne.variable}`}
+      style={variaveisDaMarca(branding.primaryColor) as React.CSSProperties}
     >
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: Static theme bootstrap prevents a dark-mode flash before hydration. */}

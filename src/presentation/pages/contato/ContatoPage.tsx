@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { toast } from 'react-toastify'
 import { getTenantConfig } from '@/infra/config/tenant'
 import { submitLead } from '@/infra/services/api'
 import { MainLayout } from '@/presentation/layouts/MainLayout'
+import { useState } from 'react'
+import { toast } from 'react-toastify'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -49,11 +49,7 @@ const EMPTY_FORM: ContatoForm = {
 }
 
 function getInstagramHandle(url: string): string {
-  const handle = url
-    .replace(/\/$/, '')
-    .split('/')
-    .filter(Boolean)
-    .pop()
+  const handle = url.replace(/\/$/, '').split('/').filter(Boolean).pop()
 
   return handle ? `@${handle}` : 'Instagram'
 }
@@ -62,7 +58,8 @@ function validateContato(form: ContatoForm): ContatoErrors {
   const errors: ContatoErrors = {}
   if (!form.name.trim()) errors.name = 'Informe seu nome.'
   if (!form.email.trim()) errors.email = 'Informe seu e-mail.'
-  else if (!EMAIL_REGEX.test(form.email.trim())) errors.email = 'E-mail inválido.'
+  else if (!EMAIL_REGEX.test(form.email.trim()))
+    errors.email = 'E-mail inválido.'
   if (!form.phone.trim()) errors.phone = 'Informe seu telefone.'
   if (!form.message.trim()) errors.message = 'Escreva uma mensagem.'
   return errors
@@ -78,14 +75,18 @@ export function ContatoPage() {
   const [errors, setErrors] = useState<ContatoErrors>({})
   const [submitting, setSubmitting] = useState(false)
 
-  const setField = (field: keyof ContatoForm) => (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    setForm((prev) => ({ ...prev, [field]: e.target.value }))
-    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
-  }
+  const setField =
+    (field: keyof ContatoForm) =>
+    (
+      e: React.ChangeEvent<
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >,
+    ) => {
+      setForm((prev) => ({ ...prev, [field]: e.target.value }))
+      setErrors((prev) =>
+        prev[field] ? { ...prev, [field]: undefined } : prev,
+      )
+    }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -150,9 +151,9 @@ export function ContatoPage() {
             {/* Telefone */}
             {branding.phone && (
               <div className="flex items-start gap-4 p-6 rounded-2xl border border-[#f2f2f2] bg-[#fafafa]">
-                <div className="w-12 h-12 rounded-xl bg-[#1B3A6B]/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-[var(--marca-10)] flex items-center justify-center flex-shrink-0">
                   <svg
-                    className="text-[#1B3A6B]"
+                    className="text-[var(--marca)]"
                     width="22"
                     height="22"
                     viewBox="0 0 24 24"
@@ -185,7 +186,7 @@ export function ContatoPage() {
                 href={`https://wa.me/${branding.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-4 p-6 rounded-2xl border border-[#f2f2f2] bg-[#fafafa] hover:border-[#1B3A6B] hover:shadow-md transition-all"
+                className="flex items-start gap-4 p-6 rounded-2xl border border-[#f2f2f2] bg-[#fafafa] hover:border-[var(--marca)] hover:shadow-md transition-all"
               >
                 <div className="w-12 h-12 rounded-xl bg-[#25D366]/10 flex items-center justify-center flex-shrink-0">
                   <svg
@@ -212,7 +213,7 @@ export function ContatoPage() {
                   <p className="font-manrope text-base text-[#595959]">
                     Atendimento rápido pelo chat
                   </p>
-                  <p className="font-manrope text-xs text-[#1B3A6B] mt-1 font-semibold">
+                  <p className="font-manrope text-xs text-[var(--marca)] mt-1 font-semibold">
                     Clique para conversar →
                   </p>
                 </div>
@@ -223,9 +224,9 @@ export function ContatoPage() {
             {branding.email && (
               <a
                 href={`mailto:${branding.email}`}
-                className="flex items-start gap-4 p-6 rounded-2xl border border-[#f2f2f2] bg-[#fafafa] hover:border-[#1B3A6B] hover:shadow-md transition-all"
+                className="flex items-start gap-4 p-6 rounded-2xl border border-[#f2f2f2] bg-[#fafafa] hover:border-[var(--marca)] hover:shadow-md transition-all"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#1B3A6B]/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-[var(--marca-10)] flex items-center justify-center flex-shrink-0">
                   <svg
                     width="22"
                     height="22"
@@ -235,7 +236,7 @@ export function ContatoPage() {
                   >
                     <path
                       d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7"
-                      stroke="#1B3A6B"
+                      stroke="var(--marca)"
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -246,7 +247,7 @@ export function ContatoPage() {
                       width="18"
                       height="14"
                       rx="2"
-                      stroke="#1B3A6B"
+                      stroke="var(--marca)"
                       strokeWidth="2"
                       strokeLinecap="round"
                     />
@@ -259,7 +260,7 @@ export function ContatoPage() {
                   <p className="font-manrope text-base text-[#595959]">
                     {branding.email}
                   </p>
-                  <p className="font-manrope text-xs text-[#1B3A6B] mt-1 font-semibold">
+                  <p className="font-manrope text-xs text-[var(--marca)] mt-1 font-semibold">
                     Envie um e-mail →
                   </p>
                 </div>
@@ -272,7 +273,7 @@ export function ContatoPage() {
                 href={branding.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-4 p-6 rounded-2xl border border-[#f2f2f2] bg-[#fafafa] hover:border-[#1B3A6B] hover:shadow-md transition-all"
+                className="flex items-start gap-4 p-6 rounded-2xl border border-[#f2f2f2] bg-[#fafafa] hover:border-[var(--marca)] hover:shadow-md transition-all"
               >
                 <div className="w-12 h-12 rounded-xl bg-[#E1306C]/10 flex items-center justify-center flex-shrink-0">
                   <svg
@@ -295,7 +296,7 @@ export function ContatoPage() {
                   <p className="font-manrope text-base text-[#595959]">
                     {instagramHandle}
                   </p>
-                  <p className="font-manrope text-xs text-[#1B3A6B] mt-1 font-semibold">
+                  <p className="font-manrope text-xs text-[var(--marca)] mt-1 font-semibold">
                     Ver perfil →
                   </p>
                 </div>
@@ -308,7 +309,11 @@ export function ContatoPage() {
             <h2 className="font-manrope text-xl font-bold text-[#1a1a1a] mb-6">
               Envie uma mensagem
             </h2>
-            <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={handleSubmit}
+              noValidate
+            >
               <div className="flex flex-col gap-1">
                 <label className="font-manrope text-sm font-semibold text-[#1a1a1a]">
                   Nome
@@ -319,10 +324,12 @@ export function ContatoPage() {
                   onChange={setField('name')}
                   placeholder="Seu nome completo"
                   aria-invalid={!!errors.name}
-                  className={`${inputBase} ${errors.name ? 'border-red-500 focus:border-red-500' : 'border-[#d8d8d8] focus:border-[#1B3A6B]'}`}
+                  className={`${inputBase} ${errors.name ? 'border-red-500 focus:border-red-500' : 'border-[#d8d8d8] focus:border-[var(--marca)]'}`}
                 />
                 {errors.name && (
-                  <span className="font-manrope text-xs text-red-500">{errors.name}</span>
+                  <span className="font-manrope text-xs text-red-500">
+                    {errors.name}
+                  </span>
                 )}
               </div>
 
@@ -336,10 +343,12 @@ export function ContatoPage() {
                   onChange={setField('email')}
                   placeholder="seu@email.com"
                   aria-invalid={!!errors.email}
-                  className={`${inputBase} ${errors.email ? 'border-red-500 focus:border-red-500' : 'border-[#d8d8d8] focus:border-[#1B3A6B]'}`}
+                  className={`${inputBase} ${errors.email ? 'border-red-500 focus:border-red-500' : 'border-[#d8d8d8] focus:border-[var(--marca)]'}`}
                 />
                 {errors.email && (
-                  <span className="font-manrope text-xs text-red-500">{errors.email}</span>
+                  <span className="font-manrope text-xs text-red-500">
+                    {errors.email}
+                  </span>
                 )}
               </div>
 
@@ -353,10 +362,12 @@ export function ContatoPage() {
                   onChange={setField('phone')}
                   placeholder="(11) 00000-0000"
                   aria-invalid={!!errors.phone}
-                  className={`${inputBase} ${errors.phone ? 'border-red-500 focus:border-red-500' : 'border-[#d8d8d8] focus:border-[#1B3A6B]'}`}
+                  className={`${inputBase} ${errors.phone ? 'border-red-500 focus:border-red-500' : 'border-[#d8d8d8] focus:border-[var(--marca)]'}`}
                 />
                 {errors.phone && (
-                  <span className="font-manrope text-xs text-red-500">{errors.phone}</span>
+                  <span className="font-manrope text-xs text-red-500">
+                    {errors.phone}
+                  </span>
                 )}
               </div>
 
@@ -367,7 +378,7 @@ export function ContatoPage() {
                 <select
                   value={form.subject}
                   onChange={setField('subject')}
-                  className={`${inputBase} border-[#d8d8d8] focus:border-[#1B3A6B] bg-white`}
+                  className={`${inputBase} border-[#d8d8d8] focus:border-[var(--marca)] bg-white`}
                 >
                   {ASSUNTOS.map((a) => (
                     <option key={a} value={a}>
@@ -387,17 +398,19 @@ export function ContatoPage() {
                   onChange={setField('message')}
                   placeholder="Como podemos ajudar você?"
                   aria-invalid={!!errors.message}
-                  className={`${inputBase} resize-none ${errors.message ? 'border-red-500 focus:border-red-500' : 'border-[#d8d8d8] focus:border-[#1B3A6B]'}`}
+                  className={`${inputBase} resize-none ${errors.message ? 'border-red-500 focus:border-red-500' : 'border-[#d8d8d8] focus:border-[var(--marca)]'}`}
                 />
                 {errors.message && (
-                  <span className="font-manrope text-xs text-red-500">{errors.message}</span>
+                  <span className="font-manrope text-xs text-red-500">
+                    {errors.message}
+                  </span>
                 )}
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-14 bg-[#1B3A6B] hover:bg-[#16305a] disabled:opacity-50 disabled:cursor-not-allowed text-white font-manrope font-bold text-base rounded-2xl transition-colors"
+                className="w-full h-14 bg-[var(--marca)] hover:bg-[var(--marca-escura)] disabled:opacity-50 disabled:cursor-not-allowed text-white font-manrope font-bold text-base rounded-2xl transition-colors"
               >
                 {submitting ? 'Enviando…' : 'Enviar mensagem'}
               </button>

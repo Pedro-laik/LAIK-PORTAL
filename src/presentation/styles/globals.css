@@ -146,7 +146,7 @@ html.dark
     [class*="text-gray-600"],
     [class*="text-gray-500"],
     [class*="text-[#595959]"],
-    [class*="text-[#1B3A6B]"],
+    [class*="text-[var(--marca)]"],
     [class*="text-[#5a5a5a]"],
     [class*="text-[#666]"],
     [class*="text-[#6a6a6a]"],

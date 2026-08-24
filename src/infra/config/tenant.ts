@@ -185,13 +185,19 @@ const tenantConfigs: Record<Tenant, TenantConfig> = {
     branding: {
       name: 'Laik',
       legalName: 'Laik',
-      // TODO(confirmar): hex oficial da marca Laik. Este azul veio do tenant
-      // kenlo legado e nunca foi confirmado com quem cuida da marca.
-      primaryColor: '#298EE6',
+      // Hex OFICIAL da marca, amostrado do logo enviado pelo Ygor em 24/08/2026
+      // (`docs/2.jpeg`): a tinta ocupa 34% dos pixels e é exatamente #021F94.
+      // Antes aqui havia #298EE6, herdado do tenant kenlo legado, que nunca
+      // tinha sido confirmado com ninguém.
+      primaryColor: '#021F94',
       logoAriaLabel: 'Laik',
-      // Sem asset de logo: o Logo.tsx cai no wordmark textual "Laik", que é
-      // honesto. Melhor isso que reusar o logo de um cliente.
-      logoSrc: '',
+      // Logo oficial. Os arquivos vieram como JPEG com fundo #F7F7F7 sólido —
+      // usados assim, deixariam uma caixa cinza no header transparente e no
+      // rodapé escuro. As PNGs abaixo têm alpha derivado da luminância (mantém
+      // o anti-aliasing) e a branca é o mesmo alpha recolorido, para fundo
+      // escuro. Mesma abordagem já usada no logo da Abyara.
+      logoSrc: '/laik-branca.png',
+      logoSrcDark: '/laik-navy.png',
       tagline: 'Encontre o imóvel ideal com a Laik.',
       // Sem CRECI/CNPJ/endereço/WhatsApp confirmados da Laik — ficam vazios de
       // propósito. ⚠️ Antes de anunciar intermediação imobiliária num domínio
